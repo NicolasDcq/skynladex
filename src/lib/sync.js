@@ -108,7 +108,7 @@ function askLater() {
   retry = setTimeout(() => (document.hidden ? askLater() : syncNow()), 60000);
 }
 
-/** Version en ligne. Renvoie le code de la réponse, 0 sans réseau. */
+/** Version en ligne. Renvoie "ok", la cause donnée par le serveur, le code de sa réponse, ou "reseau". */
 export async function signIn(password) {
   try {
     const r = await fetch("api/connexion", {
@@ -117,10 +117,13 @@ export async function signIn(password) {
       body: JSON.stringify({ password }),
       signal: AbortSignal.timeout(15000),
     });
-    if (r.ok) await syncNow();
-    return r.status;
+    if (r.ok) {
+      await syncNow();
+      return "ok";
+    }
+    return (isJson(r) && (await r.json()).cause) || String(r.status);
   } catch {
-    return 0;
+    return "reseau";
   }
 }
 

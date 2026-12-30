@@ -19,21 +19,28 @@ export const json = (status, body, headers = {}) =>
     headers: { "content-type": "application/json", "cache-control": "no-store", ...headers },
   });
 
+/** Réglage à corriger dans Vercel : `cause` est montrée à l'écran de connexion, sans rien révéler. */
+const setupError = (cause, message) => Object.assign(new Error(message), { cause });
+
 /* ---------- Base ---------- */
 
 async function redis(...command) {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) throw new Error("Aucune base reliée : KV_REST_API_URL et KV_REST_API_TOKEN manquent.");
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token}` },
-    body: JSON.stringify(command.map(String)),
-    signal: AbortSignal.timeout(8000),
-  });
-  const { result, error } = await r.json();
-  if (!r.ok || error) throw new Error(`Base : ${error ?? r.status}`);
-  return result;
+  if (!url || !token) throw setupError("base-absente", "Aucune base reliée : KV_REST_API_URL et KV_REST_API_TOKEN manquent.");
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      body: JSON.stringify(command.map(String)),
+      signal: AbortSignal.timeout(8000),
+    });
+    const { result, error } = await r.json();
+    if (!r.ok || error) throw new Error(error ?? r.status);
+    return result;
+  } catch (error) {
+    throw setupError("base-en-panne", `Base : ${error.message}`);
+  }
 }
 
 // Compressé : une grande collection dépasserait la taille maximale d'une demande.
@@ -70,7 +77,8 @@ async function dropOldCopies() {
 let cached; // la clé est volontairement lente à calculer : une fois par démarrage suffit
 function sessionKey() {
   const password = process.env.MOT_DE_PASSE ?? "";
-  if (password.length < PASSWORD_MIN) throw new Error(`MOT_DE_PASSE manque ou fait moins de ${PASSWORD_MIN} caractères.`);
+  if (!password) throw setupError("mot-de-passe-absent", "MOT_DE_PASSE manque.");
+  if (password.length < PASSWORD_MIN) throw setupError("mot-de-passe-court", `MOT_DE_PASSE fait moins de ${PASSWORD_MIN} caractères.`);
   if (cached?.password !== password) cached = { password, key: scryptSync(password, KEY, 32) };
   return cached.key;
 }
@@ -94,18 +102,19 @@ function isOwnPage(request) {
   }
 }
 
-/** Une erreur est notée dans le journal de Vercel, sans détail pour le visiteur. */
+/** Une erreur est notée dans le journal de Vercel ; le visiteur n'en voit que la cause. */
 export const safely = (handler) => async (request) => {
   try {
     if (request.method !== "GET" && !isOwnPage(request)) return json(403, { error: "Origine refusée" });
     return await handler(request);
   } catch (error) {
     console.error(error);
-    return json(500, { error: "Erreur" });
+    return json(500, { error: "Erreur", cause: typeof error.cause === "string" ? error.cause : undefined });
   }
 };
 
 export async function connect(request) {
+  sessionKey(); // un réglage oublié se voit dès le premier essai
   const from = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for") ?? "inconnue";
   const tries = `${KEY}:essais:${from}`;
   const count = await redis("INCR", tries);
