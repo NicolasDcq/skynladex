@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-essai
+*.local
+.env*
+.vercel
+
+# Jamais en ligne : la collection, la clé du certificat et mes photos
+donnees
+photos-reverse

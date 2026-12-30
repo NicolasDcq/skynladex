@@ -1,0 +1,27 @@
+{
+  "name": "pokedex",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node serveur/serveur.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "index": "node scripts/build-index.mjs",
+    "series": "node scripts/build-series.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^6.0.1",
+    "@techstark/opencv-js": "^4.5.2",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "selfsigned": "^5.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "sharp": "^0.35.6",
+    "vite": "^7.0.0"
+  }
+}

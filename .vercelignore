@@ -1,0 +1,7 @@
+# Jamais envoyés en ligne : la collection, la clé du certificat et les photos restent sur ce PC.
+donnees
+photos-reverse
+node_modules
+dist
+dist-essai
+.env*
