@@ -81,8 +81,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 
 - Cartes, versions et cotes Cardmarket : TCGdex, sans clé. Les reverses que TCGdex oublie sont retrouvées grâce aux
   ventes TCGplayer contenues dans ses fiches (`src/lib/versions.js`).
-- **Vrais reflets** (demandés par l'utilisateur, 31 décembre 2026) : malie.io a les calques français depuis Écarlate et
-  Violet. Copiés et allégés dans `public/reflets/` par `npm run reflets` (à relancer à chaque nouvelle série), car
+- **Vrais reflets** (demandés par l'utilisateur, 31 décembre 2026) : malie.io a les calques français depuis **Noir et
+  Blanc** (2011) : son index commence à Écarlate et Violet, mais ses fiches brutes donnent les précédents. Copiés et allégés dans `public/reflets/` par `npm run reflets` (à relancer à chaque nouvelle série), car
   malie.io interdit la mise en cache et peut fermer. Source citée en bas de « Ma collection », comme il le demande.
   Ailleurs (cartes plus anciennes, série absente), le reflet reste dessiné par l'application.
 - Choix de Claude sur ces reflets : holos très légers, illustrations pleine page laissées intactes (elles étaient
