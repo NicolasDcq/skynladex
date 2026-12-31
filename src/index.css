@@ -786,3 +786,40 @@ svg {
   .place > * { padding: 12px 14px; }
   .place strong { font-size: 36px; }
 }
+
+/*
+ * Classeur ouvert sur téléphone : le livre prend la hauteur restante, pour que le carrousel des Pokémon
+ * se voie sans défiler. --around : tout ce qui n'est pas les pochettes, du haut de l'écran au bas du menu.
+ * svh : la taille ne change pas quand les barres du navigateur se replient.
+ */
+@media (max-width: 899px) {
+  .binder {
+    --head: 40px;
+    --around: calc(336px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    --w: min(100vw - 24px, max(196px, (100svh - var(--around)) / var(--k) + var(--pad)), 520px);
+    margin-top: -14px;
+  }
+  .binder.own { --around: calc(280px + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  .binder-top { gap: 8px 12px; margin-bottom: 8px; }
+  .binder-top dl { padding: 5px 0; border-radius: 14px; }
+  .binder-top dt { font-size: 12px; line-height: 1.2; }
+  .binder-top dd { font-size: 16px; line-height: 1.2; }
+  .strip { margin-top: 0; padding-block: 3px 6px; }
+  .strip button { width: 44px; height: 44px; }
+}@media (min-width: 760px) and (max-width: 899px) { .binder, .binder.own { --around: 358px; } }
+
+.leaf-head i { font-style: normal; }
+@media (max-width: 899px) { .leaf-head i { display: none; } }
+
+/* Petites pochettes : pastilles réduites, pour laisser voir les cartes. */
+.leaf-page { container-type: inline-size; }
+/* Toute la ligne ouvre déjà le Pokémon : son nom passe avant le bouton. */
+@container (max-width: 190px) { .leaf-head .leaf-add { display: none; } }
+@container (max-width: 270px) {
+  .leaf-pockets .price-tag { left: 4px; bottom: 4px; padding: 2px 5px; font-size: 10.5px; }
+  .leaf-pockets .times { right: 4px; bottom: 4px; padding: 2px 5px; font-size: 11px; }
+  .leaf-pockets .price-tag + .times { bottom: 24px; }
+  .leaf-pockets .badges { inset: 4px 4px auto; }
+  .leaf-pockets .badge { padding: 2px 5px; font-size: 10px; }
+  .leaf-pockets .flag { width: 15px; height: 15px; }
+}

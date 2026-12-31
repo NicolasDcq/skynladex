@@ -23,7 +23,12 @@ export default function BinderSheet({ sheet, side, pockets, priceOf, onOpen }) {
           <b>{name}</b>
           <span>
             {pad(pokemon.num)}
-            {parts > 1 && `, page ${part}/${parts}`}
+            {parts > 1 && (
+              <>
+                , <i>page </i>
+                {part}/{parts}
+              </>
+            )}
           </span>
           <span className="leaf-add">{owned ? "Gérer" : "Ajouter"}</span>
         </a>

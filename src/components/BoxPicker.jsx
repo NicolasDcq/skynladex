@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { setDestination } from "../hooks/useDestination.js";
-import { matchesCard } from "../lib/cards.js";
+import { searchCards } from "../lib/cards.js";
 import { allCards, moveCopies, useCollection, whereName } from "../lib/collection.js";
 import { foreignName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
@@ -22,7 +22,7 @@ export default function BoxPicker({ id, onClose }) {
     return () => dialog.close();
   }, []);
   const others = allCards(collection).filter((c) => c.where !== id);
-  const found = others.filter((c) => !query.trim() || matchesCard(c, query));
+  const found = query.trim() ? searchCards(others, query) : others;
   return (
     <dialog
       ref={ref}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import CardDialog from "../components/CardDialog.jsx";
 import CardImage from "../components/CardImage.jsx";
 import Copies from "../components/Copies.jsx";
-import { cardNumber, matchesCard } from "../lib/cards.js";
+import { cardMatcher, cardNumber } from "../lib/cards.js";
 import { allCards, ownedWhere, useCollection } from "../lib/collection.js";
 import { plural } from "../lib/format.js";
 import { normalize } from "../lib/pokedex.js";
@@ -169,8 +169,9 @@ export function SetPage({ id }) {
   const { cards } = set;
   const have = cards.filter((c) => owned.has(c.id)).length;
   const counts = { all: cards.length, missing: cards.length - have, owned: have };
+  const matches = cardMatcher(query, { sets: false });
   const shown = cards.filter(
-    (c) => (filter === "all" || owned.has(c.id) === (filter === "owned")) && (!query.trim() || matchesCard({ ...c, set: "" }, query)),
+    (c) => (filter === "all" || owned.has(c.id) === (filter === "owned")) && matches(c),
   );
   const whereOf = (card) => ownedWhere(collection, card) ?? card.dex[0];
 

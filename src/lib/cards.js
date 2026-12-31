@@ -1,4 +1,4 @@
-import { normalize } from "./pokedex.js";
+import { getPokemon, normalize, pokemons } from "./pokedex.js";
 
 const API = "https://api.tcgdex.net/v2";
 const cache = new Map();
@@ -105,17 +105,69 @@ export const cardNumber = (card) =>
 
 const bare = (s) => normalize(s).replace(/^0+(?=\d)/, "");
 
-/** Filtre par nom, extension ou numéro imprimé (« 136 », « 136/189 », « flammes »). */
-export function matchesCard(card, query) {
-  return query
-    .trim()
-    .split(/\s+/)
-    .every((word) => {
-      const [no, of] = word.split("/");
-      if (of !== undefined) {
-        return bare(no) === bare(card.no) && (!of || String(card.of).startsWith(bare(of)));
-      }
-      const text = normalize(card.set) + " " + normalize(card.name);
-      return bare(word) === bare(card.no) || text.includes(normalize(word));
-    });
+/** Les numéros des Pokémon portant exactement ce nom : « nidoran » en désigne deux. */
+const numsByName = new Map();
+for (const { key, num } of pokemons) numsByName.set(key, [...(numsByName.get(key) ?? []), num]);
+
+/** « Rugit-Lune ex » → ["rugit", "lune", "ex"] */
+const wordsOf = (s) => s.split(/[^\p{L}\p{M}\p{N}]+/u).map(normalize).filter(Boolean);
+/** Vrai si l'un des mots commence par text, qui peut en couvrir plusieurs (« rugitlune »). */
+const startsWord = (words, text) => words.some((_, i) => words.slice(i).join("").startsWith(text));
+
+const numsOf = (card) => card.dex ?? (card.num ? [card.num] : []);
+const cardWords = new WeakMap();
+/** Mots du nom, avec le nom français du Pokémon (certaines cartes n'existent qu'en anglais), et de l'extension. */
+function describe(card) {
+  if (!cardWords.has(card)) {
+    const names = [card.name, ...numsOf(card).map((n) => getPokemon(n)?.name ?? "")];
+    cardWords.set(card, { names: names.map(wordsOf), set: wordsOf(card.set) });
+  }
+  return cardWords.get(card);
+}
+
+/** Lit la recherche : noms exacts de Pokémon, numéros imprimés, et autres mots. */
+function readQuery(query) {
+  const words = query.trim().split(/\s+/).filter((w) => normalize(w));
+  const parts = [];
+  for (let i = 0; i < words.length; ) {
+    // Le nom le plus long d'abord : « Porygon 2 » avant « Porygon ».
+    let end = words.length;
+    while (end > i && !numsByName.has(normalize(words.slice(i, end).join("")))) end--;
+    if (end > i) {
+      const text = normalize(words.slice(i, end).join(""));
+      parts.push({ text, nums: numsByName.get(text) });
+      i = end;
+    } else {
+      const [no, of] = words[i++].split("/");
+      parts.push(of === undefined ? { text: normalize(no), no: bare(no) } : { no: bare(no), of: bare(of) });
+    }
+  }
+  return parts;
+}
+
+/**
+ * Prépare une recherche par nom, extension ou numéro imprimé (« 136 », « 136/189 », « flammes »).
+ * Renvoie une fonction qui note une carte : 2 par le nom, le numéro ou le nom complet
+ * de l'extension, 1 par un mot de l'extension, 0 sinon.
+ * sets : chercher aussi dans le nom des extensions. Un mot se cherche au début des mots, et le nom exact d'un Pokémon ne donne que ses cartes.
+ */
+export function cardMatcher(query, { sets = true } = {}) {
+  const parts = readQuery(query);
+  const score = (card, { text, nums, no, of }) => {
+    if (of !== undefined) return no === bare(card.no) && String(card.of).startsWith(of) ? 2 : 0;
+    const own = numsOf(card);
+    if (nums && own.length) return own.some((n) => nums.includes(n)) ? 2 : 0;
+    const { names, set } = describe(card);
+    if (no === bare(card.no) || names.some((words) => startsWord(words, text))) return 2;
+    if (!sets || !startsWord(set, text)) return 0;
+    return set.join("") === text ? 2 : 1;
+  };
+  return (card) => Math.min(2, ...parts.map((part) => score(card, part)));
+}
+
+/** Les cartes trouvées, celles dont le nom ou le numéro correspond en premier. */
+export function searchCards(cards, query) {
+  const rate = cardMatcher(query);
+  const rated = cards.map((card) => [card, rate(card)]).filter(([, score]) => score);
+  return [2, 1].flatMap((level) => rated.filter(([, score]) => score === level).map(([card]) => card));
 }

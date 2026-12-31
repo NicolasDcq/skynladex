@@ -33,6 +33,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Versions : proposer **seulement les tirages qui existent réellement**, nommés précisément (Holo Cosmos, Reverse
   Copain Ball, tampon GameStop…), jamais un fourre-tout. Tampons et jumbos derrière « Tirages spéciaux ».
 - Le motif d'une reverse se choisit à la main après le scan ; la reverse simple est devinée, à confirmer.
+- Chercher une carte par le nom exact d'un Pokémon ne donne que lui (« abo » ne doit pas remonter Badabouin) ; un
+  début de nom se cherche au début des mots (`cardMatcher`, `src/lib/cards.js`).
 - Langue de chaque carte montrée par un petit drapeau rond, y compris le français.
 - Onglet Séries : cartes possédées et manquantes, extension par extension.
 
@@ -41,6 +43,7 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Détails fins : l'anneau métallique épais sur la tranche a été refusé (« pas du tout esthétique »), il fait 2 px.
 - Barre de recherche fine : la grande a été jugée « bien trop grosse » et peu moderne.
 - Résultat de recherche sur téléphone : petite image à côté du nom, toute la fiche visible sans défiler.
+- Classeur ouvert sur téléphone : le livre rétrécit au besoin pour que le carrousel des Pokémon se voie sans défiler.
 - Pas de gros menus : la langue se choisit dans une petite pastille.
 - Pas de titre du genre « Dans quel classeur ? » sur l'accueil (« ça fait pas application pro »).
 - Téléphone : barre fixe en haut, logo à gauche, interrupteur clair / sombre à droite. Sur PC, il est au bout du menu.

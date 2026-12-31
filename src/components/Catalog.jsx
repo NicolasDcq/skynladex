@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { cardNumber, fetchCards, matchesCard } from "../lib/cards.js";
+import { cardMatcher, cardNumber, fetchCards } from "../lib/cards.js";
 import { boxedCards, ownedCards, ownedVersions, useCollection, whereName } from "../lib/collection.js";
 import { plural } from "../lib/format.js";
 import { langBadge, nativeLang } from "../lib/languages.js";
@@ -57,10 +57,11 @@ export default function Catalog({ num, onOpen }) {
       ...extras(c).map((v) => `${[versionBadge(v.version), langBadge(v)].filter(Boolean).join(" ")} ×${v.n}`),
       ...elsewhere.filter((v) => v.id === c.id).map((v) => `${v.n} dans ${whereName(collection, v.where)}`),
     ].join(", ");
+  const matches = cardMatcher(query);
   const shown = cards.filter(
     (c) =>
       (filter === "all" || isOwned(c) === (filter === "owned")) &&
-      (!query.trim() || matchesCard(c, query)),
+      matches(c),
   );
 
   return (

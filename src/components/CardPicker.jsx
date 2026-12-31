@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { cardNumber, matchesCard } from "../lib/cards.js";
+import { cardNumber, searchCards } from "../lib/cards.js";
 import CardImage from "./CardImage.jsx";
+
+const MAX = 40;
 
 /** Choix de la bonne carte : les plus ressemblantes, ou une recherche parmi toutes. */
 export default function CardPicker({ matches, cards, onPick, onClose }) {
@@ -11,13 +13,11 @@ export default function CardPicker({ matches, cards, onPick, onClose }) {
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  const shown = useMemo(
-    () =>
-      query.trim()
-        ? cards.filter((c) => matchesCard(c, query)).slice(0, 40)
-        : matches.map((m) => m.card),
+  const found = useMemo(
+    () => (query.trim() ? searchCards(cards, query) : matches.map((m) => m.card)),
     [query, cards, matches],
   );
+  const shown = found.slice(0, MAX);
   return (
     <dialog
       ref={ref}
@@ -53,6 +53,9 @@ export default function CardPicker({ matches, cards, onPick, onClose }) {
         ))}
       </ul>
       {!shown.length && <p className="note">Aucune carte trouvée.</p>}
+      {found.length > MAX && (
+        <p className="note">Encore {found.length - MAX} cartes. Ajoute l'extension ou le numéro pour préciser.</p>
+      )}
       <button className="plain" type="button" onClick={onClose}>
         Annuler
       </button>
