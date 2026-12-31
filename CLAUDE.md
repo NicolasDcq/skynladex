@@ -81,7 +81,12 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 
 - Cartes, versions et cotes Cardmarket : TCGdex, sans clé. Les reverses que TCGdex oublie sont retrouvées grâce aux
   ventes TCGplayer contenues dans ses fiches (`src/lib/versions.js`).
-- Aucune source libre n'a d'image des reverses : le reflet est dessiné par l'application.
+- **Vrais reflets** (demandés par l'utilisateur, 31 décembre 2026) : malie.io a les calques français depuis Écarlate et
+  Violet. Copiés et allégés dans `public/reflets/` par `npm run reflets` (à relancer à chaque nouvelle série), car
+  malie.io interdit la mise en cache et peut fermer. Source citée en bas de « Ma collection », comme il le demande.
+  Ailleurs (cartes plus anciennes, série absente), le reflet reste dessiné par l'application.
+- Choix de Claude sur ces reflets : holos très légers, illustrations pleine page laissées intactes (elles étaient
+  délavées), motif Poké Ball / Master Ball toujours dessiné mais limité à la vraie zone, Reverse Énergie inchangée.
 - Les reflets ne débordent jamais sur le bord argenté ou jaune de la carte, et leurs contours sont adoucis.
 - Reverse Énergie : reflet discret, on doit d'abord voir la carte ; seul le bas est teinté, jusqu'au bord argenté, sans cadre visible ; le liseré gauche des cartes récentes est recouvert (`.foil-margin`) (jamais le titre ni l'image, à sa demande), avec un grand disque et le vrai symbole du type, d'après ses trois modèles
   (`src/energies.css`). Le type vient de `src/data/energies.js` (`npm run energies`, à relancer si une nouvelle série a ce motif).

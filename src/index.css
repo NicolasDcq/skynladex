@@ -402,6 +402,27 @@ svg {
 .foil-so::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'12'%2F%3E%3Cpath%20d%3D'M8%2020h8M24%2020h8'%2F%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'4'%2F%3E%3Cpath%20d%3D'M11%2012l7%204M29%2012l-7%204'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #2f9b78, #c9f2e2 35%, #1f6f58 60%, #ffb38a); opacity: 0.5; }
 .foil-tr::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20d%3D'M13%2031V9h9a6.5%206.5%200%20010%2013h-9M21%2022l7%209'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'4.5'%2F%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #ff5252, #ffd0d0 35%, #b3202c 60%, #ffb0b0); opacity: 0.5; }
 
+/*
+ * Vrais reflets (lib/foils.js) : le calque --foil porte le motif en gris et sa zone en transparence.
+ * « overlay » et « color-dodge » laissent noir ce qui est noir : le texte reste lisible.
+ */
+.foil-real { --motif: 0; --sheen: 0.2; }
+.foil-real-r { --motif: 0.6; }
+.foil-real-b { --sheen: 0.12; }
+.foil-real-h, .foil-real-c { --sheen: 0.16; }
+.foil-real::after { display: none; }
+/* Poké Ball et Master Ball : le motif reste dessiné, dans la vraie zone brillante. */
+.foil-real-b::after { display: block; mask: var(--foil) 0 0 / 100% 100%; opacity: 0.4; }
+.foil-real i::before,
+.foil-real i::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.foil-real i::before { background: var(--foil) 0 0 / 100% 100%; mix-blend-mode: overlay; opacity: var(--motif); }
+.foil-real i::after {
+  mask: var(--foil) 0 0 / 100% 100%;
+  background: linear-gradient(115deg, #ff5fa2 0%, #ffd84d 16%, #5dff9b 32%, #49d3ff 48%, #a77bff 64%, #ff5fa2 80%, #ffd84d 100%);
+  mix-blend-mode: color-dodge;
+  opacity: var(--sheen);
+}
+
 .card-blank { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8%; overflow: hidden; background: var(--tint); color: var(--ink); text-align: center; font-size: 12px; line-height: 1.25; }
 .card-blank b { font-size: 14px; }
 
@@ -847,3 +868,6 @@ svg {
   .binder-top:not(.wide) h1 { font-size: 18px; }
   .binder-top:not(.wide) h1 svg { margin-left: 4px; }
 }
+
+.sources { margin-top: 24px; color: var(--muted); font-size: 14px; text-align: center; }
+.sources a { color: inherit; }

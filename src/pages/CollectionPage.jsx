@@ -161,6 +161,11 @@ export default function CollectionPage() {
 
       <Backup copies={copies} />
 
+      <p className="sources">
+        Cartes et cotes : <a href="https://tcgdex.dev" target="_blank" rel="noreferrer">TCGdex</a>. Reflets des cartes récentes :{" "}
+        <a href="https://malie.io" target="_blank" rel="noreferrer">malie.io</a>.
+      </p>
+
       {opened && (
         <CardDialog
           where={opened.where}
