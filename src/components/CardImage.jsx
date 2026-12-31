@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { energyOf } from "../data/energies.js";
 import { cardImage, cardNumber } from "../lib/cards.js";
 import { foreignName, imageIn } from "../lib/languages.js";
 import { versionBadge, versionFoil } from "../lib/versions.js";
@@ -11,7 +12,8 @@ export default function CardImage({ card, size = "low", version = card.version }
   const [failed, setFailed] = useState([]);
   // Dans la langue de la carte si cette image existe, sinon celle du catalogue.
   const src = [cardImage({ ...card, img: imageIn(card) }, size), cardImage(card, size)].find((s) => s && !failed.includes(s));
-  const foil = version ? ` foil foil-${versionFoil(version)}` : "";
+  const pattern = version ? versionFoil(version) : "";
+  const foil = pattern ? ` foil foil-${pattern}${pattern === "en" ? ` ${energyOf(card)}` : ""}` : "";
   if (!src) {
     return (
       <span className={`card-img card-blank${foil}`}>
@@ -34,5 +36,13 @@ export default function CardImage({ card, size = "low", version = card.version }
       onError={() => setFailed((list) => [...list, src])}
     />
   );
-  return foil ? <span className={`card-img${foil}`}>{img}</span> : img;
+  if (!foil) return img;
+  // Le liseré des cartes récentes, à recouvrir sous le reflet Énergie (voir energies.css).
+  const margin = pattern === "en" && card.id.startsWith("me") && <i className="foil-margin" style={{ backgroundImage: `url("${src}")` }} />;
+  return (
+    <span className={`card-img${foil}`}>
+      {img}
+      {margin}
+    </span>
+  );
 }

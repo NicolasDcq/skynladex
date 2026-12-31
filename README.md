@@ -125,6 +125,7 @@ Dresseur et Énergie). La liste est préparée d'avance. Après la sortie d'une 
 ```
 npm run index
 npm run series
+npm run energies
 npm run build
 ```
 

@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "index": "node scripts/build-index.mjs",
-    "series": "node scripts/build-series.mjs"
+    "series": "node scripts/build-series.mjs",
+    "energies": "node scripts/build-energies.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.1",

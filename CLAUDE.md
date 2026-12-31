@@ -75,6 +75,9 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Cartes, versions et cotes Cardmarket : TCGdex, sans clé. Les reverses que TCGdex oublie sont retrouvées grâce aux
   ventes TCGplayer contenues dans ses fiches (`src/lib/versions.js`).
 - Aucune source libre n'a d'image des reverses : le reflet est dessiné par l'application.
+- Les reflets ne débordent jamais sur le bord argenté ou jaune de la carte, et leurs contours sont adoucis.
+- Reverse Énergie : reflet discret, on doit d'abord voir la carte ; seul le bas est teinté, jusqu'au bord argenté, sans cadre visible ; le liseré gauche des cartes récentes est recouvert (`.foil-margin`) (jamais le titre ni l'image, à sa demande), avec un grand disque et le vrai symbole du type, d'après ses trois modèles
+  (`src/energies.css`). Le type vient de `src/data/energies.js` (`npm run energies`, à relancer si une nouvelle série a ce motif).
 - Pokécardex, sa référence : pas d'API publique trouvée et le site interdit les robots d'IA. **Ne pas l'explorer.**
 - Reconnaissance des cartes dans le navigateur (OpenCV) : gratuite, et aucune photo n'est envoyée.
 - Clé d'une carte : `carte~version@langue`. Les parties version et langue manquent si c'est celle de base. Changer un

@@ -381,22 +381,21 @@ svg {
 .foil { position: relative; overflow: hidden; }
 .foil img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .foil::after {
-  --body: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 8% 11%, 92% 11%, 92% 48%, 8% 48%, 8% 11%);
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: var(--body);
+  /* Ni l'illustration ni le bord argenté, avec des contours adoucis. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='a' x='0' y='0' width='1' height='1'%3E%3CfeGaussianBlur stdDeviation='.7 .5'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' fill-rule='evenodd' d='M5 4H95V96H5zM7.5 9.5H92.5V48.5H7.5z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
   background: linear-gradient(115deg, #ff5fa2 0%, #ffd84d 16%, #5dff9b 32%, #49d3ff 48%, #a77bff 64%, #ff5fa2 80%, #ffd84d 100%);
   mix-blend-mode: hard-light;
   opacity: 0.42;
   pointer-events: none;
 }
-.foil-h::after { clip-path: inset(11% 8% 52% 8%); }
+.foil-h::after { mask: none; clip-path: inset(11% 8% 52% 8%); }
 .foil-e::after { display: none; }
-.foil-o::after { clip-path: none; opacity: 0.3; }
+.foil-o::after { mask: none; opacity: 0.3; }
 .foil-pb::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'12'%2F%3E%3Cpath%20d%3D'M8%2020h8M24%2020h8'%2F%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'4'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #ff6b6b, #ffd0d0 35%, #ff5252 60%, #ffe3e3); opacity: 0.5; }
 .foil-mb::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'12'%2F%3E%3Cpath%20d%3D'M8%2020h8M24%2020h8'%2F%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'4'%2F%3E%3Cpath%20d%3D'M14%2012v5M26%2012v5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #8a5bff, #e2d2ff 35%, #7a3cff 60%, #ffc4f0); opacity: 0.5; }
-.foil-en::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'13'%20fill%3D'%23fff'%2F%3E%3Cpath%20d%3D'M22%2010l-9%2012h6l-2%209%2010-13h-6z'%20fill%3D'%23777'%2F%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #ffd84d, #fff3c4 35%, #49d3ff 65%, #d9f5ff); opacity: 0.5; }
 .foil-co::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'12'%2F%3E%3Cpath%20d%3D'M8%2020h8M24%2020h8'%2F%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'4'%2F%3E%3Cpath%20d%3D'M13%2013l3%203M27%2013l-3%203'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #4fc96b, #d2f7da 35%, #2fae57 60%, #ffe9a8); opacity: 0.5; }
 .foil-lo::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'13'%2F%3E%3C%2Fg%3E%3Cpath%20d%3D'M20%2028c-7-5-9-8-7-12%202-3%206-2%207%201%201-3%205-4%207-1%202%204%200%207-7%2012z'%20fill%3D'%23fff'%2F%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #ff7fbf, #ffe0f0 35%, #ff5fa2 60%, #ffeaf5); opacity: 0.5; }
 .foil-ra::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'2.4'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'12'%2F%3E%3Cpath%20d%3D'M8%2020h8M24%2020h8'%2F%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'4'%2F%3E%3Cpath%20d%3D'M20%208l-4%208M20%208l4%208M20%2032l-4-8M20%2032l4-8'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 17% auto, linear-gradient(115deg, #3f9bff, #fff1a8 35%, #2f7fe8 60%, #ffe04d); opacity: 0.5; }

@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import { startSync } from "./lib/sync.js";
 import "@fontsource-variable/onest";
 import "./index.css";
+import "./energies.css";
 
 startSync();
 
