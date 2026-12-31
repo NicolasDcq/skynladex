@@ -44,6 +44,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Barre de recherche fine : la grande a été jugée « bien trop grosse » et peu moderne.
 - Résultat de recherche sur téléphone : petite image à côté du nom, toute la fiche visible sans défiler.
 - Classeur ouvert sur téléphone : le livre rétrécit au besoin pour que le carrousel des Pokémon se voie sans défiler.
+- « Masquer les pages vides » est une icône d'œil dans l'en-tête du classeur. Sur téléphone, pas de bouton « Modifier »
+  en bas : toucher le titre suffit.
 - Pas de gros menus : la langue se choisit dans une petite pastille.
 - Pas de titre du genre « Dans quel classeur ? » sur l'accueil (« ça fait pas application pro »).
 - Téléphone : barre fixe en haut, logo à gauche, interrupteur clair / sombre à droite. Sur PC, il est au bout du menu.

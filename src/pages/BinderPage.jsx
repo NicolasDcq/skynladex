@@ -285,18 +285,8 @@ export default function BinderPage({ binder, at }) {
         .filter(Boolean)
         .join(", ")
     : `Page ${sheet.page} sur ${total}, ${spot.right ? "recto" : "verso"}`;
-  const emptySwitch = cards > 0 && !box && (
-    <label className="switch">
-      <input
-        type="checkbox"
-        checked={hideEmpty}
-        onChange={(e) => change({ hideEmpty: e.target.checked })}
-      />
-      Masquer les pages vides
-    </label>
-  );
-
-  const actions = (
+  // Sur téléphone, c'est le titre qui modifie le classeur : rien à ajouter en bas pour un classeur de Pokémon.
+  const actions = (box || double) && (
     <div className="actions binder-actions">
       {box && (
         <button className="add" type="button" onClick={() => setPicking(true)}>
@@ -308,10 +298,12 @@ export default function BinderPage({ binder, at }) {
           {arranging ? "Feuilleter" : "Ranger"}
         </button>
       )}
-      <button className="plain" type="button" onClick={() => setEditing(true)}>
-        <i className="cover-dot" />
-        Modifier
-      </button>
+      {double && (
+        <button className="plain" type="button" onClick={() => setEditing(true)}>
+          <i className="cover-dot" />
+          Modifier
+        </button>
+      )}
     </div>
   );
 
@@ -323,6 +315,8 @@ export default function BinderPage({ binder, at }) {
       <BinderTop
         title={title}
         region={box ? box.category : (collection.categories[id] ?? gen.region)}
+        hideEmpty={hideEmpty}
+        onHideEmpty={cards > 0 && !box && (() => change({ hideEmpty: !hideEmpty }))}
         onEdit={() => setEditing(true)}
         cards={cards}
         filled={filled}
@@ -334,7 +328,6 @@ export default function BinderPage({ binder, at }) {
         wide={double}
         page={!empty && !arranging && !overview && folio}
       >
-        {emptySwitch}
         {actions}
       </BinderTop>
 
@@ -358,7 +351,6 @@ export default function BinderPage({ binder, at }) {
         </>
       ) : overview ? (
         <>
-          {!double && emptySwitch}
           <Overview
             sheets={sheets}
             pockets={collection.pockets}
@@ -424,7 +416,6 @@ export default function BinderPage({ binder, at }) {
             </p>
           </div>
           {!box && <Strip sheets={sheets} num={num} onGo={setFocus} />}
-          {!double && emptySwitch}
           {!double && actions}
         </>
       )}

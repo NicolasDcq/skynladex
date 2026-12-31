@@ -235,11 +235,6 @@ svg {
 .round { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--surface); }
 .binder-tools { display: flex; align-items: center; gap: 14px; }
 .binder-tools .order button { display: grid; place-items: center; width: 44px; padding: 0; }
-.binder .strip + .switch { margin-top: 6px; }
-.binder .switch + .overview { margin-top: 12px; }
-.switch { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 550; cursor: pointer; }
-.switch input { flex: none; width: 42px; height: 26px; margin: 0; border-radius: 13px; background: radial-gradient(circle at 13px 50%, #fff 9.5px, transparent 10.5px), light-dark(#8a93a5, #596377); appearance: none; cursor: pointer; transition: background-position 0.18s; }
-.switch input:checked { background: radial-gradient(circle at 29px 50%, #fff 9.5px, transparent 10.5px), var(--cloth); }
 
 /* Le classeur ouvert. Chaque feuille pivote sur la reliure ; --a est son angle. */
 .book-row { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; margin-inline: calc(var(--gutter) * -1); overflow-x: clip; }
@@ -822,4 +817,19 @@ svg {
   .leaf-pockets .badges { inset: 4px 4px auto; }
   .leaf-pockets .badge { padding: 2px 5px; font-size: 10px; }
   .leaf-pockets .flag { width: 15px; height: 15px; }
+}
+
+/* En-tête d'un classeur sur téléphone : titre à gauche, réglages à droite */
+.toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.binder-top.wide .toggle { background: var(--sunken); }
+.binder-top.wide .toggle[aria-pressed="true"] { background: var(--ink); }
+.binder-top:not(.wide) { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.binder-top:not(.wide) .binder-title { text-align: left; }
+.binder-top:not(.wide) .binder-tools { gap: 8px; }
+.binder-top:not(.wide) .binder-title p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 350px) {
+  .binder-top:not(.wide) { column-gap: 8px; }
+  .binder-top:not(.wide) .binder-tools { gap: 4px; }
+  .binder-top:not(.wide) h1 { font-size: 18px; }
+  .binder-top:not(.wide) h1 svg { margin-left: 4px; }
 }
