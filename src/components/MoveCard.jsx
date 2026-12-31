@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useVersions } from "../hooks/useVersions.js";
 import { getPokemon } from "../lib/pokedex.js";
-import { isBox, listBoxes, moveCopies, ownedVersions, useCollection } from "../lib/collection.js";
+import { isBox, listBoxes, moveCopies, ownedVersions, useCollection, whereName } from "../lib/collection.js";
 import { foreignName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 
@@ -40,7 +40,7 @@ export default function MoveCard({ where, card, onMoved }) {
         <option value="" disabled>
           Vers…
         </option>
-        {isBox(where) && <option value="home">Classeur {getPokemon(versions[0].num).binder.id}</option>}
+        {isBox(where) && <option value="home">{whereName(collection, versions[0].num)}</option>}
         {boxes.map((b) => (
           <option key={b.id} value={b.id}>
             {b.name}

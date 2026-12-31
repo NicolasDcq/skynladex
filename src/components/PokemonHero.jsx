@@ -1,4 +1,4 @@
-import { distinctCount, placeOf, useCollection } from "../lib/collection.js";
+import { binderName, distinctCount, placeOf, useCollection } from "../lib/collection.js";
 import { coverStyle } from "../lib/cover.js";
 import { pageLabel, plural } from "../lib/format.js";
 import { genStyle } from "../lib/genStyle.js";
@@ -33,7 +33,7 @@ export default function PokemonHero({ pokemon, compact = false }) {
             N° {pad(num, 4)}, {gen.region}
           </p>
           <a className="hero-page" style={coverStyle(collection.colors[binder.id])} href={`#classeur-${binder.id}-${num}`}>
-            Classeur {binder.id}, {pageLabel(place).toLowerCase()}
+            {binderName(collection, binder.id)}, {pageLabel(place).toLowerCase()}
           </a>
         </div>
       </article>

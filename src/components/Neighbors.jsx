@@ -1,4 +1,4 @@
-import { placeOf, useCollection } from "../lib/collection.js";
+import { binderName, placeOf, useCollection } from "../lib/collection.js";
 import { pageLabel } from "../lib/format.js";
 import { genStyle } from "../lib/genStyle.js";
 import { getPokemon } from "../lib/pokedex.js";
@@ -14,7 +14,7 @@ function Neighbor({ pokemon, label, side }) {
         <small>{label}</small>
         <b>{pokemon.name}</b>
         <span>
-          Classeur {pokemon.binder.id}, {pageLabel(placeOf(collection, pokemon)).toLowerCase()}
+          {binderName(collection, pokemon.binder.id)}, {pageLabel(placeOf(collection, pokemon)).toLowerCase()}
         </span>
       </span>
     </a>

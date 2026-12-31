@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Artwork from "../components/Artwork.jsx";
+import { PENCIL } from "../components/BinderTop.jsx";
 import Neighbors from "../components/Neighbors.jsx";
 import RecentCards from "../components/RecentCards.jsx";
 import PokemonHero from "../components/PokemonHero.jsx";
@@ -72,6 +73,7 @@ function Results({ query }) {
 
 export default function HomePage({ query, onQueryChange }) {
   const inputRef = useRef(null);
+  const [editing, setEditing] = useState(false);
   const searching = normalize(query) !== "";
 
   // Sur téléphone, on n'ouvre pas le clavier d'office : il cacherait l'étagère.
@@ -89,34 +91,50 @@ export default function HomePage({ query, onQueryChange }) {
   return (
     <>
       <h1 className="home-title">Mes classeurs</h1>
-      <div className="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="M20 20l-4.3-4.3" />
-        </svg>
-        <input
-          ref={inputRef}
-          type="search"
-          placeholder="Chercher un Pokémon"
-          aria-label="Rechercher un Pokémon"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck="false"
-          enterKeyHint="search"
-          value={query}
-          onChange={(e) => change(e.target.value)}
-        />
-        {query && (
+      <div className="home-bar">
+        <div className="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M20 20l-4.3-4.3" />
+          </svg>
+          <input
+            ref={inputRef}
+            type="search"
+            placeholder="Chercher un Pokémon"
+            aria-label="Rechercher un Pokémon"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            enterKeyHint="search"
+            value={query}
+            onChange={(e) => change(e.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Effacer la recherche"
+              onClick={() => {
+                change("");
+                inputRef.current.focus();
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7l10 10M17 7L7 17" />
+              </svg>
+            </button>
+          )}
+        </div>
+        {!searching && (
           <button
+            className="home-edit"
             type="button"
-            aria-label="Effacer la recherche"
-            onClick={() => {
-              change("");
-              inputRef.current.focus();
-            }}
+            aria-pressed={editing}
+            aria-label={editing ? "Terminer les modifications" : "Modifier les classeurs"}
+            title={editing ? "Terminer" : "Modifier les classeurs"}
+            onClick={() => setEditing(!editing)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 7l10 10M17 7L7 17" />
+              <path d={editing ? "M5 12.5l4.5 4.5L19 7.5" : PENCIL} />
             </svg>
           </button>
         )}
@@ -125,7 +143,8 @@ export default function HomePage({ query, onQueryChange }) {
         <Results query={query} />
       ) : (
         <>
-          <Shelf />
+          {editing && <p className="home-hint" role="status">Touche un classeur pour le modifier.</p>}
+          <Shelf editing={editing} />
           <RecentCards />
         </>
       )}

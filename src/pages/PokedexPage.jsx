@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import PokemonTile from "../components/PokemonTile.jsx";
+import { binderName, useCollection } from "../lib/collection.js";
 import { genStyle } from "../lib/genStyle.js";
 import {
   firstLetter,
@@ -17,6 +18,7 @@ const ORDERS = [
 ];
 
 export default function PokedexPage({ gen, onGenChange, alpha, onAlphaChange }) {
+  const collection = useCollection();
   const tabsRef = useRef(null);
   const list = pokemonsOfGen(gen);
   const groups = alpha
@@ -75,7 +77,7 @@ export default function PokedexPage({ gen, onGenChange, alpha, onAlphaChange }) 
             <h2>
               {binder ? (
                 <a href={`#classeur-${key}`}>
-                  Classeur {key}
+                  {binderName(collection, key)}
                   <span>
                     {pad(binder.start)} à {pad(binder.end)}
                   </span>

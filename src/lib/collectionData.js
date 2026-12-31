@@ -4,7 +4,10 @@ import { getBinder, getPokemon } from "./pokedex.js";
 /* Lecture et fusion des collections : partagé par l'application et le serveur. */
 
 export const POCKET_CHOICES = [4, 9, 12];
-export const EMPTY = { pockets: 9, cards: {}, boxes: {}, colors: {} };
+export const EMPTY = { pockets: 9, cards: {}, boxes: {}, colors: {}, names: {}, categories: {} };
+
+/** Réglages des 21 classeurs de Pokémon : { "3": valeur }, absents quand ils sont d'origine. */
+export const BINDER_SETTINGS = ["colors", "names", "categories"];
 export const MAX_SLOT = 2000;
 
 const text = (v) => (typeof v === "string" ? v.slice(0, 200) : "");
@@ -91,11 +94,15 @@ export function cleanCollection(data) {
       cards: cleanOwned(box.cards, true),
     };
   }
-  const colors = {};
-  for (const [id, value] of Object.entries(data.colors ?? {})) {
-    if (getBinder(Number(id)) && color(value)) colors[Number(id)] = color(value);
+  const settings = {};
+  for (const part of BINDER_SETTINGS) {
+    settings[part] = {};
+    for (const [id, raw] of Object.entries(data[part] ?? {})) {
+      const value = part === "colors" ? color(raw) : text(raw).trim().slice(0, NAME_MAX);
+      if (getBinder(Number(id)) && value) settings[part][Number(id)] = value;
+    }
   }
-  return { pockets: POCKET_CHOICES.includes(data.pockets) ? data.pockets : EMPTY.pockets, cards, boxes, colors };
+  return { pockets: POCKET_CHOICES.includes(data.pockets) ? data.pockets : EMPTY.pockets, cards, boxes, ...settings };
 }
 
 /** Réunit les cartes d'un même endroit, vu des deux côtés. */
@@ -144,11 +151,14 @@ export function mergeCollections(base, local, remote) {
       cards: kept,
     };
   }
-  const colors = {};
-  for (const id of idsOf("colors")) {
-    const value = pick(known, base?.colors[id], local.colors[id], remote.colors[id]);
-    if (value) colors[id] = value;
+  const settings = {};
+  for (const part of BINDER_SETTINGS) {
+    settings[part] = {};
+    for (const id of idsOf(part)) {
+      const value = pick(known, base?.[part][id], local[part][id], remote[part][id]);
+      if (value) settings[part][id] = value;
+    }
   }
   const changed = base ? local.pockets !== base.pockets : local.pockets !== EMPTY.pockets;
-  return { pockets: changed ? local.pockets : remote.pockets, cards, boxes, colors };
+  return { pockets: changed ? local.pockets : remote.pockets, cards, boxes, ...settings };
 }

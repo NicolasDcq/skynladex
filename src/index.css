@@ -93,7 +93,12 @@ svg {
 /* Titre lu par les lecteurs d'écran seulement */
 .home-title { position: absolute; clip-path: inset(50%); }
 
-.search { position: sticky; z-index: 10; top: calc(12px + env(safe-area-inset-top)); max-width: 520px; margin: 0 auto 24px; }
+.home-bar { position: sticky; z-index: 10; top: calc(12px + env(safe-area-inset-top)); display: flex; gap: 8px; max-width: 520px; margin: 0 auto 24px; }
+.search { position: relative; flex: 1; min-width: 0; }
+.home-edit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); }
+.home-edit svg { width: 18px; height: 18px; }
+.home-edit[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.home-hint { margin: -8px 0 20px; color: var(--muted); font-size: 15px; text-align: center; }
 .search > svg { position: absolute; left: 15px; top: 13px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
 .search input {
   width: 100%;
@@ -140,7 +145,7 @@ svg {
 .spine[style] .fill { --on: currentColor; }
 .fill { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--on, oklch(0.75 0.14 var(--hue))) calc(var(--part) * 100%), color-mix(in srgb, currentColor 22%, transparent) 0); }
 .spine strong { font-size: 24px; font-weight: 750; line-height: 1; letter-spacing: -0.03em; }
-.spine span { white-space: nowrap; writing-mode: vertical-rl; font-size: 13px; font-weight: 500; }
+.spine span { min-height: 0; max-height: 100%; margin: 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl; font-size: 13px; font-weight: 500; }
 /* L'œillet : le trou cerclé de métal qui sert à tirer le classeur de l'étagère. */
 .spine::after {
   content: "";
@@ -505,7 +510,8 @@ svg {
   .nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
   .nav a[aria-current="page"] svg { stroke-width: 2; }
   .hero.compact { grid-template-rows: auto; }
-  .search { top: 92px; margin-bottom: 36px; }
+  .home-bar { top: 92px; margin-bottom: 36px; }
+  .home-hint { margin: -20px 0 24px; }
   .gens { top: 78px; }
   :root { --spine: 60px; --spine-h: 210px; }
   .shelf { display: flex; flex-wrap: wrap; gap: 44px 36px; }
@@ -716,6 +722,9 @@ svg {
 .binder-top dd { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .binder-top dd small { color: var(--muted); font-size: 14px; font-weight: 500; }
 .binder-top.wide { grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto; gap: 14px 16px; }
+.binder-title { position: relative; }
+.binder-title h1 svg { width: 15px; height: 15px; margin-left: 7px; color: var(--muted); vertical-align: -1px; }
+.binder-title button { position: absolute; inset: -4px 0; border-radius: 12px; }
 .wide .binder-title { text-align: left; }
 .wide .binder-title h1 { font-size: 24px; }
 .wide .binder-title small { margin-left: 4px; color: var(--muted); font-size: 16px; font-weight: 500; letter-spacing: 0; }
@@ -744,7 +753,7 @@ svg {
   .topbar .brand img { width: 30px; height: 30px; }
   .topbar .brand { font-size: 18px; }
   .topbar + .page { padding-top: 16px; }
-  .topbar + .page .search { top: calc(62px + env(safe-area-inset-top)); }
+  .topbar + .page .home-bar { top: calc(62px + env(safe-area-inset-top)); }
   .topbar + .page .gens { top: calc(52px + env(safe-area-inset-top)); padding-top: 10px; }
 }
 
@@ -760,3 +769,20 @@ svg {
 .login p { margin-bottom: 8px; color: var(--muted); }
 .login [role="alert"] { width: 100%; margin: 0; padding: 12px 16px; border-radius: 14px; background: light-dark(#fde8e6, #43211f); color: light-dark(#8f1d17, #ffc9c4); font-size: 15px; font-weight: 550; }
 .login .field, .login .add { width: 100%; min-height: 52px; font-size: 17px; }
+
+/* Étagère en modification : l'anneau de chaque classeur devient un crayon. */
+.editing .spine::after { border-color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317181c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19 4 20z'/%3E%3C/svg%3E") center / 14px no-repeat #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
+/* Nom donné à un classeur de Pokémon : deux lignes au plus. */
+.spine .given { max-width: 32px; line-height: 16px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+/* Résultat de recherche sur téléphone : image à côté du nom, pour que tout tienne à l'écran. */
+@media (max-width: 759.98px) {
+  .hero:not(.compact) { grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px 16px; padding: 14px; border-radius: 24px; }
+  .hero-art { padding: 8px; border-radius: 16px; }
+  .hero-art .art { width: 100%; }
+  .hero-title, .hero-place { padding: 0; }
+  .hero-place { grid-column: 1 / -1; }
+  .hero-link { width: 100%; margin-top: 14px; }
+  .place > * { padding: 12px 14px; }
+  .place strong { font-size: 36px; }
+}

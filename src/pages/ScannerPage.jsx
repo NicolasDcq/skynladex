@@ -146,13 +146,13 @@ function Verdict({ matches, card, foil, onEdit, onNext }) {
               <Flag lang={lang} /> {label(version)}, {langName(lang).toLowerCase()}
             </b>{" "}
             : {plural(n, "exemplaire")},{" "}
-            {isBox(at) ? whereName(collection, at) : `classeur ${getPokemon(at).binder.id}`},{" "}
+            {whereName(collection, at, "classeur")},{" "}
             {slotLabel(isBox(at) ? { from: 1 } : placeOf(collection, getPokemon(at)), slot, collection.pockets)}
           </p>
         ))}
         {!where && (
           <p>
-            Sa place : {box ? whereName(collection, box) : `classeur ${pokemon.binder.id}, page ${place.to}`}
+            Sa place : {box ? whereName(collection, box) : `${whereName(collection, pokemon.num, "classeur")}, page ${place.to}`}
           </p>
         )}
         {foil && (

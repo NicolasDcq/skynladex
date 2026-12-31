@@ -114,7 +114,8 @@ Ne partage pas le dossier `donnees/` : il contient la clé du certificat.
   de pochette en pochette ; on les ajoute depuis sa page, par photo ou au scanner (« Ranger dans »).
 - Un exemplaire n'est qu'à un seul endroit : le ranger dans un classeur personnel l'enlève de la page
   de son Pokémon. Supprimer un classeur personnel y remet ses cartes.
-- Tous les classeurs sont noirs au départ ; « Couleur » (ou « Modifier ») change chacun d'eux.
+- Le crayon de l'accueil, ou le titre d'un classeur ouvert, modifie son nom, sa couleur et sa catégorie. Les 21
+  classeurs de Pokémon, noirs au départ, gardent leur numéro et leurs Pokémon.
 
 ## Séries
 

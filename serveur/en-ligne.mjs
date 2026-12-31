@@ -5,7 +5,7 @@
  */
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { cleanCollection, EMPTY } from "../src/lib/collectionData.js";
+import { BINDER_SETTINGS, cleanCollection, EMPTY } from "../src/lib/collectionData.js";
 
 const KEY = "skynladex";
 const YEAR = 365 * 24 * 3600;
@@ -150,7 +150,7 @@ export async function putCollection(request) {
   const store = await readStore();
   if (body.rev !== store.rev) return json(409, { rev: store.rev });
   // Page restée ouverte sur une version qui ne connaît pas ces réglages : ne pas les effacer.
-  for (const part of ["boxes", "colors"]) if (!body.collection[part]) collection[part] = store.collection[part] ?? {};
+  for (const part of ["boxes", ...BINDER_SETTINGS]) if (!body.collection[part]) collection[part] = store.collection[part] ?? {};
   const rev = store.rev + 1;
   const next = { ...store, rev, received: [...store.received, body.id].slice(-300), collection };
   const day = new Date().toLocaleDateString("sv", { timeZone: "Europe/Paris" });

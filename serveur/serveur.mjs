@@ -16,7 +16,7 @@ import { extname, join, normalize, sep } from "node:path";
 import selfsigned from "selfsigned";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
-import { cleanCollection, EMPTY } from "../src/lib/collectionData.js";
+import { BINDER_SETTINGS, cleanCollection, EMPTY } from "../src/lib/collectionData.js";
 
 const ROOT = join(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
@@ -207,7 +207,7 @@ async function api(req, res, path) {
     if (!collection || !/^[0-9a-f]{24}$/.test(body.id) || !Number.isInteger(body.rev))
       return sendJson(res, 400, { error: "Collection invalide" });
     // Page restée ouverte sur une version qui ne connaît pas ces réglages : ne pas les effacer.
-    for (const part of ["boxes", "colors"]) if (!body.collection[part]) collection[part] = store.collection[part] ?? {};
+    for (const part of ["boxes", ...BINDER_SETTINGS]) if (!body.collection[part]) collection[part] = store.collection[part] ?? {};
     const saved = await update({ id: body.id, rev: body.rev, collection });
     return sendJson(res, saved ? 200 : 409, { rev: store.rev });
   }

@@ -6,11 +6,13 @@ const Icon = ({ d }) => (
   </svg>
 );
 
+export const PENCIL = "M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5";
+
 /**
  * En-tête d'un classeur : son nom, ses chiffres et le choix d'affichage. Sur grand écran (wide),
  * il montre aussi les pages ouvertes et les réglages (children) ; sur téléphone, ils sont en bas.
  */
-export default function BinderTop({ title, region, cards, filled, size, value, views, view, onView, wide, page, children }) {
+export default function BinderTop({ title, region, cards, filled, size, value, views, view, onView, wide, page, onEdit, children }) {
   const other = views && views.find((v) => v.id !== view);
   return (
     <header className={wide ? "binder-top wide" : "binder-top"}>
@@ -20,9 +22,10 @@ export default function BinderTop({ title, region, cards, filled, size, value, v
       <div className="binder-title">
         <h1>
           {title}
-          {wide && region && <small> {region}</small>}
+          {wide ? region && <small> {region}</small> : <Icon d={PENCIL} />}
         </h1>
         {wide ? page && <p>{page}</p> : region && <p>{region}</p>}
+        {!wide && <button type="button" aria-label="Modifier ce classeur" onClick={onEdit} />}
       </div>
       {wide ? (
         <div className="binder-tools">

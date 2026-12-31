@@ -1,24 +1,28 @@
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_CATEGORY, listCategories } from "../lib/categories.js";
-import { createBox, deleteBox, editBox, NAME_MAX, setBinderColor, useCollection } from "../lib/collection.js";
+import { DEFAULT_CATEGORY, describeBinder, listCategories } from "../lib/categories.js";
+import { createBox, deleteBox, editBinder, editBox, NAME_MAX, useCollection } from "../lib/collection.js";
 import { COVERS, coverStyle } from "../lib/cover.js";
 import { plural } from "../lib/format.js";
 
 const NEW = "\n"; // choix « Nouvelle catégorie… » : aucun nom ne contient de retour à la ligne
 
 /**
- * Créer un classeur (sans `binder`), ou modifier celui donné : { id, name, color, category, cards, box }.
- * Un classeur de Pokémon n'a que sa couleur à régler.
+ * Créer un classeur (sans `id`), ou modifier celui donné. Un classeur de Pokémon garde son numéro et ses
+ * Pokémon ; son nom est facultatif.
  */
-export default function BinderEditor({ binder, onClose, onDeleted }) {
+export default function BinderEditor({ id, onClose, onDeleted }) {
   const ref = useRef(null);
+  const collection = useCollection();
+  const [binder] = useState(() => (id ? describeBinder(collection, id) : null)); // tel qu'à l'ouverture
   const [name, setName] = useState(binder?.name ?? "");
   const [color, setColor] = useState(binder?.color ?? "");
-  const categories = listCategories(useCollection()).map((c) => c.name);
-  const [category, setCategory] = useState(binder?.category || DEFAULT_CATEGORY);
+  const categories = listCategories(collection).map((c) => c.name);
+  const [category, setCategory] = useState(
+    () => categories.find((c) => c.toLowerCase() === binder?.category.toLowerCase()) ?? DEFAULT_CATEGORY,
+  );
   const [newCategory, setNewCategory] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const named = !binder || binder.box;
+  const own = !binder || binder.box;
   const custom = !COVERS.some((c) => c.color === color);
   useEffect(() => {
     const dialog = ref.current;
@@ -29,15 +33,16 @@ export default function BinderEditor({ binder, onClose, onDeleted }) {
   const submit = (e) => {
     e.preventDefault();
     const chosen = (category === NEW ? newCategory : category).trim();
-    const change = { name: name.trim(), color, category: chosen === DEFAULT_CATEGORY ? "" : chosen };
+    const change = { name: name.trim(), color, category: chosen === (own ? DEFAULT_CATEGORY : binder.region) ? "" : chosen };
     if (!binder) {
-      const id = createBox(change);
-      if (!id) return;
+      const created = createBox(change);
+      if (!created) return;
       onClose();
-      window.location.hash = `classeur-${id}`;
+      window.location.hash = `classeur-${created}`;
       return;
     }
-    if (binder.box ? editBox(binder.id, change) : setBinderColor(binder.id, color)) onClose();
+    const edit = own ? editBox : editBinder;
+    if (edit(id, change)) onClose();
   };
 
   return (
@@ -53,39 +58,36 @@ export default function BinderEditor({ binder, onClose, onDeleted }) {
     >
       <form onSubmit={submit}>
         <div className="editor-top">
-          <span className={named ? "spine named" : "spine"} style={coverStyle(color)} aria-hidden="true">
-            {named ? <strong>{name.trim() || "Nom"}</strong> : <strong>{binder.id}</strong>}
+          <span className={own ? "spine named" : "spine"} style={coverStyle(color)} aria-hidden="true">
+            <strong>{own ? name.trim() || "Nom" : id}</strong>
+            {!own && name.trim() && <span className="given">{name.trim()}</span>}
           </span>
           <div className="editor-fields">
-            <h2>{binder ? (named ? "Modifier le classeur" : `Classeur ${binder.id}`) : "Nouveau classeur"}</h2>
-            {named && (
-              <label>
-                Nom
-                <input
-                  className="field"
-                  required
-                  pattern=".*\S.*"
-                  title="Donne un nom au classeur"
-                  maxLength={NAME_MAX}
-                  autoComplete="off"
-                  placeholder="Doublons, Full Art…"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-            )}
-            {named && (
-              <label>
-                Catégorie
-                <select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                  <option value={NEW}>Nouvelle catégorie…</option>
-                </select>
-              </label>
-            )}
-            {named && category === NEW && (
+            <h2>{!binder ? "Nouveau classeur" : own ? "Modifier le classeur" : `Modifier le classeur ${id}`}</h2>
+            <label>
+              Nom
+              <input
+                className="field"
+                required={own}
+                pattern=".*\S.*"
+                title="Donne un nom au classeur"
+                maxLength={NAME_MAX}
+                autoComplete="off"
+                placeholder={own ? "Doublons, Full Art…" : `Classeur ${id}`}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label>
+              Catégorie
+              <select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+                <option value={NEW}>Nouvelle catégorie…</option>
+              </select>
+            </label>
+            {category === NEW && (
               <label>
                 Nom de la catégorie
                 <input
@@ -130,7 +132,7 @@ export default function BinderEditor({ binder, onClose, onDeleted }) {
                 `${binder.cards > 1 ? `Ses ${plural(binder.cards, "carte")} retourneront` : "Sa carte retournera"} dans le classeur de ${binder.cards > 1 ? "leur" : "son"} Pokémon.`}
             </p>
             <div className="actions">
-              <button className="add" type="button" onClick={() => deleteBox(binder.id) && onDeleted()}>
+              <button className="add" type="button" onClick={() => deleteBox(id) && onDeleted()}>
                 Supprimer
               </button>
               <button className="plain" type="button" onClick={() => setDeleting(false)}>

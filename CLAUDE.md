@@ -20,6 +20,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 **Classeurs**
 - 21 classeurs, noirs par défaut et tous de même largeur ; chacun peut changer de couleur.
 - Il peut créer d'autres classeurs, avec un nom, une couleur et une catégorie.
+- Tous les classeurs se modifient : nom, couleur, catégorie, y compris les 21 classeurs de Pokémon. Accès par le crayon
+  à côté de la recherche, puis en touchant un classeur, ou par son titre une fois ouvert.
 - **Catégories** : le nom sous les classeurs (Kanto, Johto…). Sur téléphone, 5 classeurs par rangée au plus, centrés,
   sans couper une catégorie entre deux rangées.
 - Un Pokémon occupe une ou plusieurs pages, **recto verso** comme dans la vraie vie.
@@ -38,6 +40,7 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Moderne et professionnelle, **pas de skin Pokédex**, agréable sur téléphone et sur PC.
 - Détails fins : l'anneau métallique épais sur la tranche a été refusé (« pas du tout esthétique »), il fait 2 px.
 - Barre de recherche fine : la grande a été jugée « bien trop grosse » et peu moderne.
+- Résultat de recherche sur téléphone : petite image à côté du nom, toute la fiche visible sans défiler.
 - Pas de gros menus : la langue se choisit dans une petite pastille.
 - Pas de titre du genre « Dans quel classeur ? » sur l'accueil (« ça fait pas application pro »).
 - Téléphone : barre fixe en haut, logo à gauche, interrupteur clair / sombre à droite. Sur PC, il est au bout du menu.
@@ -49,7 +52,9 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
 - Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
 - Un classeur créé à la main peut rejoindre une région ou une nouvelle catégorie ; sinon « Mes classeurs », toujours en
-  dernier. La catégorie des 21 classeurs de Pokémon est fixe. Sur PC, l'étagère n'est ni centrée ni limitée à 5.
+  dernier. Sur PC, l'étagère n'est ni centrée ni limitée à 5.
+- Les 21 classeurs de Pokémon gardent leur numéro et leurs plages de Pokémon (`src/data/binders.js`), et ne se
+  suppriment pas. Un nom donné remplace la plage de numéros sur le dos ; nom vide : retour à « Classeur 3 ».
 - Une catégorie de plus de 5 classeurs occupe plusieurs lignes, seule.
 - Un exemplaire n'est qu'à un seul endroit : classeur du Pokémon ou classeur personnel.
 - Séries, photo et scanner : cartes Pokémon seulement, sans Dresseur ni Énergie. Proposé, il n'a pas donné suite.

@@ -6,7 +6,7 @@ import CardDialog from "../components/CardDialog.jsx";
 import Catalog from "../components/Catalog.jsx";
 import Neighbors from "../components/Neighbors.jsx";
 import PokemonHero from "../components/PokemonHero.jsx";
-import { boxedCards, ownedCards, placeOf, useCollection, whereName } from "../lib/collection.js";
+import { binderName, boxedCards, ownedCards, placeOf, useCollection, whereName } from "../lib/collection.js";
 import { coverStyle } from "../lib/cover.js";
 import { genStyle } from "../lib/genStyle.js";
 
@@ -21,7 +21,7 @@ export default function PokemonPage({ pokemon }) {
     <div className="poke" style={genStyle(gen)}>
       <aside>
         <a className="back" href={`#classeur-${binder.id}-${num}`}>
-          ← Classeur {binder.id}
+          ← {binderName(collection, binder.id)}
         </a>
         <PokemonHero pokemon={pokemon} compact />
         <Neighbors num={num} />

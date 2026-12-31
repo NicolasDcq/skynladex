@@ -13,7 +13,7 @@ export { isBox, NAME_MAX, parseCollection, POCKET_CHOICES } from "./collectionDa
  * les classeurs s'affichent sans interroger l'API.
  * À côté des cartes :
  *   boxes : les classeurs créés à la main, { id: { name, color, category, t, cards: comme ci-dessus, plus num } }
- *   colors : la couleur des classeurs de Pokémon qui ne sont pas noirs, { "3": "#b3262e" }
+ *   colors, names, categories : ce qui a été changé aux classeurs de Pokémon, { "3": "#b3262e" }
  * Un exemplaire est à un seul endroit : sur la page de son Pokémon, ou dans un classeur créé à la main.
  * Cet endroit s'appelle `where` dans le code : un numéro de Pokémon, ou l'identifiant du classeur.
  * Une version particulière (reverse, holo…) ou une autre langue est une carte à part :
@@ -227,11 +227,14 @@ export function deleteBox(id) {
   return save({ ...next, boxes });
 }
 
-/** Couleur d'un classeur de Pokémon ; "" pour revenir au noir. */
-export function setBinderColor(id, color) {
-  const colors = { ...state.colors, [id]: color };
-  if (!color) delete colors[id];
-  return save({ ...state, colors });
+/** Règle un classeur de Pokémon : { name, color, category }. "" revient à l'origine. */
+export function editBinder(id, { name, color, category }) {
+  const next = { ...state };
+  for (const [part, value] of [["names", name], ["colors", color], ["categories", category]]) {
+    next[part] = { ...state[part], [id]: value };
+    if (!value) delete next[part][id];
+  }
+  return save(next);
 }
 
 export const setPockets = (pockets) => save({ ...state, pockets });
@@ -353,9 +356,12 @@ export function boxLayout(collection, id) {
   };
 }
 
-/** Nom d'un endroit : « Classeur 3 », ou le nom donné au classeur. */
-export const whereName = (collection, where) =>
-  isBox(where) ? (collection.boxes[where]?.name ?? "") : `Classeur ${getPokemon(where).binder.id}`;
+/** Nom d'un classeur de Pokémon : celui qu'on lui a donné, ou « Classeur 3 » (word : début de phrase ou non). */
+export const binderName = (collection, id, word = "Classeur") => collection.names[id] ?? `${word} ${id}`;
+
+/** Nom d'un endroit : le classeur du Pokémon, ou celui créé à la main. */
+export const whereName = (collection, where, word) =>
+  isBox(where) ? (collection.boxes[where]?.name ?? "") : binderName(collection, getPokemon(where).binder.id, word);
 
 /** Où est une pochette : « page 4, verso, pochette 2 ». */
 export function slotLabel(place, slot, pockets) {

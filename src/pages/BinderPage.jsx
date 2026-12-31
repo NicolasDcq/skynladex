@@ -11,7 +11,7 @@ import CardImage from "../components/CardImage.jsx";
 import { replaceHash } from "../hooks/useHashRoute.js";
 import { useMedia } from "../hooks/useMedia.js";
 import { usePrices } from "../hooks/usePrices.js";
-import { binderLayout, boxLayout, ownedCards, useCollection } from "../lib/collection.js";
+import { binderLayout, binderName, boxLayout, ownedCards, useCollection } from "../lib/collection.js";
 import { coverStyle } from "../lib/cover.js";
 import { euros, plural } from "../lib/format.js";
 import { genStyle } from "../lib/genStyle.js";
@@ -181,7 +181,7 @@ export default function BinderPage({ binder, at }) {
   const collection = useCollection();
   const box = collection.boxes[id]; // absent pour un classeur de Pokémon
   const color = box ? box.color : collection.colors[id];
-  const title = box ? box.name : `Classeur ${id}`;
+  const title = box ? box.name : binderName(collection, id);
   const { total, filled, cards } = box ? boxLayout(collection, id) : binderLayout(collection, binder);
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -310,7 +310,7 @@ export default function BinderPage({ binder, at }) {
       )}
       <button className="plain" type="button" onClick={() => setEditing(true)}>
         <i className="cover-dot" />
-        {box ? "Modifier" : "Couleur"}
+        Modifier
       </button>
     </div>
   );
@@ -322,7 +322,8 @@ export default function BinderPage({ binder, at }) {
     >
       <BinderTop
         title={title}
-        region={gen?.region ?? box?.category}
+        region={box ? box.category : (collection.categories[id] ?? gen.region)}
+        onEdit={() => setEditing(true)}
         cards={cards}
         filled={filled}
         size={size}
@@ -399,7 +400,7 @@ export default function BinderPage({ binder, at }) {
                 ) : (
                 <>
                   <strong>{id}</strong>
-                  <b>{gen.region}</b>
+                  <b>{collection.names[id] ?? gen.region}</b>
                   <p>
                     N° {pad(start)} à {pad(end)}
                   </p>
@@ -412,7 +413,7 @@ export default function BinderPage({ binder, at }) {
               back={
                 next && (
                   <a className="plain" href={`#classeur-${next.id}`}>
-                    Ouvrir le classeur {next.id}
+                    Ouvrir {binderName(collection, next.id, "le classeur")}
                   </a>
                 )
               }
@@ -438,7 +439,7 @@ export default function BinderPage({ binder, at }) {
       {picking && <BoxPicker id={id} onClose={() => setPicking(false)} />}
       {editing && (
         <BinderEditor
-          binder={{ id, name: title, color, category: box?.category, cards, box: Boolean(box) }}
+          id={id}
           onClose={() => setEditing(false)}
           onDeleted={() => window.location.replace("#classeurs")}
         />
