@@ -5,6 +5,7 @@ import { startSync } from "./lib/sync.js";
 import "@fontsource-variable/onest";
 import "./index.css";
 import "./energies.css";
+import "./phone.css";
 
 startSync();
 

@@ -49,6 +49,11 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   Cette barre est retirée par `"display": "standalone"` dans `public/manifest.json`.
 - « Masquer les pages vides » est une icône d'œil dans l'en-tête du classeur. Sur téléphone, pas de bouton « Modifier »
   en bas : toucher le titre suffit.
+- **Accueil du téléphone** (maquette validée, inspirée d'une application qu'il aime) : recherche de cartes et de Pokémon,
+  bloc « Ma collection » en forme de classeur noir avec trois cartes en éventail, classeurs à faire glisser, séries
+  commencées. Menu à cinq boutons : Accueil, Classeurs, bouton bleu central, Séries, Pokédex. Le bouton central ouvre
+  « Ajouter une carte » (scanner, photo, chercher par nom) ; « Collection » s'ouvre par le bloc noir.
+  Les séries y sont en liste, avec jauge et pourcentage. Styles dans `src/phone.css`. **Le PC garde son menu et ses tuiles.**
 - Pas de gros menus : la langue se choisit dans une petite pastille.
 - Pas de titre du genre « Dans quel classeur ? » sur l'accueil (« ça fait pas application pro »).
 - Téléphone : barre fixe en haut, logo à gauche, interrupteur clair / sombre à droite. Sur PC, il est au bout du menu.
@@ -57,6 +62,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 
 ## Choisi par Claude, jamais confirmé (modifiable sans regret)
 
+- Accueil du téléphone : l'éventail montre les trois cartes les plus chères, la valeur y est sans centimes, et les quatre
+  séries affichées sont celles où il a le plus de cartes. L'image d'une série est la dernière carte qu'il en possède.
 - 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
 - Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
 - Un classeur créé à la main peut rejoindre une région ou une nouvelle catégorie ; sinon « Mes classeurs », toujours en

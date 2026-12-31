@@ -43,6 +43,30 @@ function BoxSpine({ box, collection, onClick }) {
   );
 }
 
+/** Accueil du téléphone : tous les classeurs sur une seule rangée, à faire glisser. */
+export function ShelfStrip() {
+  const collection = useCollection();
+  return (
+    <div className="shelf-strip">
+      {listCategories(collection)
+        .filter((c) => c.items.length + c.boxes.length)
+        .map((category) => (
+          <section key={category.name} className="shelf-group" style={category.gen && genStyle(category.gen)}>
+            <div className="spines">
+              {category.items.map((b) => (
+                <BinderSpine key={b.id} binder={b} collection={collection} />
+              ))}
+              {category.boxes.map((box) => (
+                <BoxSpine key={box.id} box={box} collection={collection} />
+              ))}
+            </div>
+            <h3>{category.name}</h3>
+          </section>
+        ))}
+    </div>
+  );
+}
+
 /** Les classeurs par catégorie. Sur téléphone : cinq par rangée au plus, sans couper une catégorie.
  * editing : toucher un classeur le modifie au lieu de l'ouvrir. */
 export default function Shelf({ editing }) {

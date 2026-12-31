@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { PHONE, useMedia } from "../hooks/useMedia.js";
+import AddSheet, { SCAN_ICON } from "./AddSheet.jsx";
 import Brand from "./Brand.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 
@@ -39,17 +42,52 @@ const LINKS = [
   },
 ];
 
-export default function Nav({ current }) {
+const HOME = { id: "accueil", label: "Accueil", icon: <path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z" /> };
+const [BINDERS, DEX, SERIES] = LINKS;
+
+function Tab({ link: { id, label, icon }, current, onClick }) {
+  return (
+    <a href={`#${id}`} aria-current={id === current ? "page" : undefined} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {icon}
+      </svg>
+      {label}
+    </a>
+  );
+}
+
+/** Téléphone : cinq boutons, dont celui du milieu pour ajouter une carte. « Collection » s'ouvre depuis l'accueil. */
+function PhoneNav({ current, onHome }) {
+  const [adding, setAdding] = useState(false);
+  const tab = { collection: HOME.id, recherche: "ajout", photo: "ajout", scanner: "ajout" }[current] ?? current;
+  return (
+    <>
+      <nav className="nav" aria-label="Navigation principale">
+        <Tab link={HOME} current={tab} onClick={onHome} />
+        <Tab link={BINDERS} current={tab} />
+        <button className="nav-add" type="button" aria-label="Ajouter une carte" aria-haspopup="dialog" aria-current={tab === "ajout" ? "page" : undefined} onClick={() => setAdding(true)}>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {SCAN_ICON}
+            </svg>
+          </span>
+        </button>
+        <Tab link={SERIES} current={tab} />
+        <Tab link={DEX} current={tab} />
+      </nav>
+      {adding && <AddSheet onClose={() => setAdding(false)} />}
+    </>
+  );
+}
+
+/** onHome : toucher « Accueil » vide aussi la recherche. */
+export default function Nav({ current, onHome }) {
+  if (useMedia(PHONE)) return <PhoneNav current={current} onHome={onHome} />;
   return (
     <nav className="nav" aria-label="Navigation principale">
       <Brand />
-      {LINKS.map(({ id, label, icon }) => (
-        <a key={id} href={`#${id}`} aria-current={id === current ? "page" : undefined}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {icon}
-          </svg>
-          {label}
-        </a>
+      {LINKS.map((link) => (
+        <Tab key={link.id} link={link} current={current} />
       ))}
       <ThemeToggle />
     </nav>

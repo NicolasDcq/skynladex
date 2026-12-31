@@ -1,48 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import CardDialog from "../components/CardDialog.jsx";
 import CardImage from "../components/CardImage.jsx";
 import Copies from "../components/Copies.jsx";
 import { cardMatcher, cardNumber } from "../lib/cards.js";
-import { allCards, ownedWhere, useCollection } from "../lib/collection.js";
+import SearchField from "../components/SearchField.jsx";
+import SetRow from "../components/SetRow.jsx";
+import { PHONE, useMedia } from "../hooks/useMedia.js";
+import { useOwned, useSeries } from "../hooks/useSeries.js";
+import { ownedWhere, useCollection } from "../lib/collection.js";
 import { plural } from "../lib/format.js";
 import { normalize } from "../lib/pokedex.js";
-import { loadSeries } from "../lib/series.js";
 
 const FILTERS = [
   { id: "all", label: "Toutes" },
   { id: "missing", label: "Manquantes" },
   { id: "owned", label: "Possédées" },
 ];
-let lastSearch = { query: "", started: false }; // retrouvé en revenant d'une extension
-
-/** { series, failed, retry } : series est null pendant le chargement. */
-function useSeries() {
-  const [series, setSeries] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setFailed(false);
-    loadSeries().then(
-      (s) => active && setSeries(s),
-      () => active && setFailed(true),
-    );
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-  return { series, failed, retry: () => setAttempt(attempt + 1) };
-}
-
-/** Exemplaires possédés par carte, toutes versions et tous classeurs confondus. */
-function useOwned() {
-  const collection = useCollection();
-  return useMemo(() => {
-    const owned = new Map();
-    for (const c of allCards(collection)) owned.set(c.id, (owned.get(c.id) ?? 0) + c.n);
-    return owned;
-  }, [collection]);
-}
+const STARTED = [
+  { id: "", label: "Toutes" },
+  { id: "yes", label: "Commencées" },
+  { id: "no", label: "À débuter" }, // téléphone seulement
+];
+let lastSearch = { query: "", started: "" }; // retrouvé en revenant d'une extension
 
 function Waiting({ failed, retry }) {
   if (!failed) return <p className="empty">Chargement des séries…</p>;
@@ -76,6 +55,7 @@ export default function SeriesPage() {
   const [search, setSearch] = useState(lastSearch);
   const change = (part) => setSearch((lastSearch = { ...search, ...part }));
   const { query, started } = search;
+  const phone = useMedia(PHONE);
 
   const countOf = (set) => set.cards.filter((c) => owned.has(c.id)).length;
   const key = normalize(query);
@@ -84,7 +64,7 @@ export default function SeriesPage() {
       ...g,
       sets: g.sets
         .map((set) => ({ set, have: countOf(set) }))
-        .filter(({ set, have }) => (!started || have) && (!key || normalize(`${set.name} ${g.name}`).includes(key))),
+        .filter(({ set, have }) => (!started || (started === "yes") === have > 0) && (!key || normalize(`${set.name} ${g.name}`).includes(key))),
     }))
     .filter((g) => g.sets.length);
 
@@ -97,19 +77,23 @@ export default function SeriesPage() {
       ) : (
         <>
           <div className="catalog-tools series-tools">
-            <input
-              className="field"
-              type="search"
-              placeholder="Nom d'une extension"
-              aria-label="Chercher une extension"
-              autoComplete="off"
-              value={query}
-              onChange={(e) => change({ query: e.target.value })}
-            />
+            {phone ? (
+              <SearchField label="Chercher une extension" value={query} onChange={(v) => change({ query: v })} />
+            ) : (
+              <input
+                className="field"
+                type="search"
+                placeholder="Nom d'une extension"
+                aria-label="Chercher une extension"
+                autoComplete="off"
+                value={query}
+                onChange={(e) => change({ query: e.target.value })}
+              />
+            )}
             <div className="order" role="group" aria-label="Extensions affichées">
-              {[false, true].map((v) => (
-                <button key={String(v)} type="button" aria-pressed={v === started} onClick={() => change({ started: v })}>
-                  {v ? "Commencées" : "Toutes"}
+              {STARTED.slice(0, phone ? 3 : 2).map(({ id, label }) => (
+                <button key={id} type="button" aria-pressed={id === started} onClick={() => change({ started: id })}>
+                  {label}
                 </button>
               ))}
             </div>
@@ -117,8 +101,8 @@ export default function SeriesPage() {
           {groups.map((g) => (
             <section key={g.name} className="block">
               <h2>{g.name}</h2>
-              <ul className="sets">
-                {g.sets.map(({ set, have }) => (
+              <ul className={phone ? "set-list" : "sets"}>
+                {g.sets.map(({ set, have }) => phone ? <SetRow key={set.id} set={set} have={have} owned={owned} /> : (
                   <li key={set.id}>
                     <a className={have ? "set" : "set none"} href={`#serie-${set.id}`}>
                       <Logo set={set} />
@@ -136,8 +120,8 @@ export default function SeriesPage() {
           ))}
           {!groups.length && (
             <p className="empty">
-              <b>{key ? "Aucune extension trouvée." : "Aucune extension commencée."}</b>
-              {key ? "Essaie avec moins de lettres." : "Ajoute une carte : son extension apparaîtra ici."}
+              <b>{key ? "Aucune extension trouvée." : started === "no" ? "Toutes tes extensions sont commencées." : "Aucune extension commencée."}</b>
+              {key ? "Essaie avec moins de lettres." : started === "yes" && "Ajoute une carte : son extension apparaîtra ici."}
             </p>
           )}
         </>

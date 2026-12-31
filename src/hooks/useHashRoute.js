@@ -29,6 +29,8 @@ function subscribe(callback) {
   return () => window.removeEventListener("hashchange", callback);
 }
 
+const PAGES = ["classeurs", "recherche", "pokedex", "series", "collection", "photo", "scanner"];
+
 function parse(hash) {
   const box = /^classeur-(.+)$/.exec(hash)?.[1];
   if (isBox(box)) return { page: "classeur", box };
@@ -39,10 +41,10 @@ function parse(hash) {
   if (pokemon) return { page: "pokemon", pokemon };
   const set = /^serie-([\w.-]+)$/.exec(hash)?.[1];
   if (set) return { page: "serie", set };
-  return { page: ["pokedex", "series", "collection", "photo", "scanner"].includes(hash) ? hash : "classeurs" };
+  return { page: PAGES.includes(hash) ? hash : "accueil" };
 }
 
-/** Route d'après l'URL : #classeurs (accueil), #pokedex, #series, #serie-sv03.5, #collection, #photo, #scanner, #classeur-3 (ou
+/** Route d'après l'URL : #accueil et #recherche (téléphone ; sur PC, les classeurs), #classeurs, #pokedex, #series, #serie-sv03.5, #collection, #photo, #scanner, #classeur-3 (ou
  * #classeur-3-133, ouvert à ce Pokémon ; #classeur-b… pour un classeur créé à la main), #pokemon-133. */
 export function useHashRoute() {
   const hash = useSyncExternalStore(subscribe, getHash);

@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from "react";
 
+/** Téléphone : même limite que les styles. */
+export const PHONE = "(max-width: 759.98px)";
+
 export function useMedia(query) {
   return useSyncExternalStore(
     (callback) => {
