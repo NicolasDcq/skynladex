@@ -790,18 +790,33 @@ svg {
 @media (max-width: 899px) {
   .binder {
     --head: 40px;
-    --around: calc(336px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    --stats: 52px;
+    --below: 0px;
+    --around: calc(284px + var(--stats) + var(--below) + env(safe-area-inset-top) + env(safe-area-inset-bottom));
     --w: min(100vw - 24px, max(196px, (100svh - var(--around)) / var(--k) + var(--pad)), 520px);
     margin-top: -14px;
   }
-  .binder.own { --around: calc(280px + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  .binder.bare { --stats: 0px; } /* pas de chiffres dans l'en-tête d'un classeur vide */
+  .binder.own { --below: 14px; } /* ses boutons, plus hauts que le carrousel */
   .binder-top { gap: 8px 12px; margin-bottom: 8px; }
   .binder-top dl { padding: 5px 0; border-radius: 14px; }
   .binder-top dt { font-size: 12px; line-height: 1.2; }
   .binder-top dd { font-size: 16px; line-height: 1.2; }
   .strip { margin-top: 0; padding-block: 3px 6px; }
   .strip button { width: 44px; height: 44px; }
-}@media (min-width: 760px) and (max-width: 899px) { .binder, .binder.own { --around: 358px; } }
+}
+@media (min-width: 760px) and (max-width: 899px) { .binder, .binder.own { --around: 358px; } }
+
+/* Téléphone : le classeur occupe tout l'écran, entre le haut et le menu. */
+@media (max-width: 759.98px) {
+  .page:has(> .binder) { padding-bottom: calc(var(--nav-h) + 1px + env(safe-area-inset-bottom)); }
+  .binder { display: flex; flex-direction: column; min-height: calc(100svh - var(--nav-h) - 11px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .binder > .strip, .binder > .binder-actions { flex: none; margin-block: auto; }
+  .binder > .binder-actions { padding-block: 8px; }
+  /* La page ouverte va jusqu'au bord ; l'autre côté de la reliure remplit le reste. */
+  .book { --free: max(0px, (100vw - var(--w)) / 2 - 10px); }
+  .book-inner { transform: translateX(calc(var(--side) * var(--w) * -1 + (2 * var(--side) - 1) * var(--free))); }
+}
 
 .leaf-head i { font-style: normal; }
 @media (max-width: 899px) { .leaf-head i { display: none; } }

@@ -309,7 +309,7 @@ export default function BinderPage({ binder, at }) {
 
   return (
     <div
-      className={box ? "binder own" : "binder"}
+      className={["binder", box && "own", !cards && "bare"].filter(Boolean).join(" ")}
       style={{ ...(gen && genStyle(gen)), ...coverStyle(color), "--cols": cols, "--rows": collection.pockets / cols }}
     >
       <BinderTop
