@@ -93,38 +93,43 @@ svg {
 /* Titre lu par les lecteurs d'écran seulement */
 .home-title { position: absolute; clip-path: inset(50%); }
 
-.search { position: sticky; z-index: 10; top: calc(12px + env(safe-area-inset-top)); margin-bottom: 28px; }
-.search > svg { position: absolute; left: 20px; top: 20px; width: 24px; height: 24px; color: var(--muted); pointer-events: none; }
+.search { position: sticky; z-index: 10; top: calc(12px + env(safe-area-inset-top)); max-width: 520px; margin: 0 auto 24px; }
+.search > svg { position: absolute; left: 15px; top: 13px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
 .search input {
   width: 100%;
-  height: 64px;
-  padding: 0 60px 0 56px;
+  height: 44px;
+  padding: 0 46px 0 42px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--surface);
-  box-shadow: var(--shadow);
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 16px;
   appearance: none;
 }
 .search input::placeholder { color: var(--muted); opacity: 1; }
 .search input:placeholder-shown { padding-right: 12px; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search input:focus-visible { outline-offset: 0; }
-.search button { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted); }
+.search button { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
+.search button svg { width: 18px; height: 18px; }
 
 /* ---------- Étagère ---------- */
-.shelf { display: flex; flex-wrap: wrap; gap: 32px 24px; }
-.spines { display: flex; align-items: flex-end; gap: 3px; border-bottom: 5px solid var(--cloth); border-radius: 0 0 3px 3px; }
-.shelf h2 { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--muted); }
+/* Téléphone : cinq dos et leurs écarts remplissent la largeur, même avec cinq catégories. */
+:root { --group-gap: 18px; --spine: clamp(40px, (100vw - 2 * var(--gutter) - 4 * var(--group-gap)) / 5, 64px); --spine-h: max(160px, calc(var(--spine) * 3.5)); }
+.shelf { display: grid; gap: 28px; }
+.shelf-row { display: flex; justify-content: center; gap: var(--group-gap); }
+/* Une planche sous chaque ligne de dos, quand une catégorie en occupe plusieurs. */
+.spines { --board: var(--cloth); display: flex; flex-wrap: wrap; gap: 19px 3px; max-width: calc(5 * var(--spine) + 12px); padding-bottom: 5px; border-radius: 0 0 3px 3px; background: repeating-linear-gradient(transparent 0 var(--spine-h), var(--board) 0 calc(var(--spine-h) + 5px), transparent 0 calc(var(--spine-h) + 19px)); }
+.shelf-group:not([style]) .spines { --board: var(--line); }
+/* Le nom ne doit pas élargir sa catégorie : cela fausserait les rangées. */
+.shelf-group h2 { width: 0; min-width: 100%; text-align: center; overflow-wrap: anywhere; line-height: 1.25; margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--muted); }
 .spine {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  width: 52px;
-  height: 184px;
+  width: var(--spine);
+  height: var(--spine-h);
   padding: 12px 0 24px;
   border-radius: 6px 6px 2px 2px;
   background: linear-gradient(90deg, rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.12) 22%, transparent 55%), var(--cover, var(--binder));
@@ -135,7 +140,7 @@ svg {
 .spine[style] .fill { --on: currentColor; }
 .fill { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--on, oklch(0.75 0.14 var(--hue))) calc(var(--part) * 100%), color-mix(in srgb, currentColor 22%, transparent) 0); }
 .spine strong { font-size: 24px; font-weight: 750; line-height: 1; letter-spacing: -0.03em; }
-.spine span { writing-mode: vertical-rl; font-size: 13px; font-weight: 500; }
+.spine span { white-space: nowrap; writing-mode: vertical-rl; font-size: 13px; font-weight: 500; }
 /* L'œillet : le trou cerclé de métal qui sert à tirer le classeur de l'étagère. */
 .spine::after {
   content: "";
@@ -500,10 +505,12 @@ svg {
   .nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
   .nav a[aria-current="page"] svg { stroke-width: 2; }
   .hero.compact { grid-template-rows: auto; }
-  .search { top: 92px; margin-bottom: 40px; }
+  .search { top: 92px; margin-bottom: 36px; }
   .gens { top: 78px; }
-  .shelf { gap: 44px 36px; }
-  .spine { width: 60px; height: 210px; }
+  :root { --spine: 60px; --spine-h: 210px; }
+  .shelf { display: flex; flex-wrap: wrap; gap: 44px 36px; }
+  .shelf-row { display: contents; }
+  .shelf-group h2 { text-align: left; }
   .spine strong { font-size: 28px; }
   .spine::after { width: 30px; }
   .hero { grid-template-columns: minmax(260px, 2fr) 3fr; grid-template-rows: auto 1fr; }
@@ -591,8 +598,7 @@ svg {
 
 /* ---------- Classeurs créés à la main, couleurs ---------- */
 .spine.named strong { flex: 1; max-height: 100%; min-height: 0; max-width: 38px; margin-bottom: 10px; overflow: hidden; overflow-wrap: anywhere; writing-mode: vertical-rl; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 19px; }
-.spines.mine { flex-wrap: wrap; row-gap: 14px; border-color: var(--line); }
-.spine-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 52px; height: 184px; padding: 0; border: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.spine-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: var(--spine); height: var(--spine-h); padding: 0; border: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; color: var(--muted); font-size: 14px; font-weight: 600; }
 .spine-new svg { width: 24px; height: 24px; }
 .spine-new span { writing-mode: vertical-rl; }
 @media (hover: hover) { .spine-new:hover { border-color: var(--ink); color: var(--ink); } }
@@ -605,6 +611,7 @@ svg {
 .editor h2 { margin: 0; color: var(--ink); font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
 .editor-fields label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
 .editor .field { width: 100%; flex: none; background: var(--bg); font-weight: 400; }
+.editor select.field { padding-right: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808898' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat var(--bg); font-family: inherit; font-size: 16px; text-overflow: ellipsis; }
 .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .covers legend { margin-bottom: 8px; padding: 0; font-size: 15px; font-weight: 600; }
 .covers label { position: relative; display: grid; place-items: center; height: 46px; cursor: pointer; }
@@ -634,7 +641,6 @@ svg {
 .move select, .destination select { flex: 1 1 130px; min-width: 0; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 16px; }
 .move .plain:disabled { opacity: 0.45; cursor: default; }
 .destination { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-weight: 600; white-space: nowrap; }
-@media (min-width: 760px) { .spine-new { width: 60px; height: 210px; } }
 @media (max-width: 899px) { .binder-actions { flex-wrap: wrap; margin-top: 14px; } }
 .own .inside { background: var(--cover, #17181c); box-shadow: var(--cover-edge, var(--binder-edge)); color: var(--cover-ink, #fff); }
 

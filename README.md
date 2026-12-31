@@ -110,7 +110,7 @@ Ne partage pas le dossier `donnees/` : il contient la clé du certificat.
 
 ## Classeurs personnels et couleurs
 
-- « Nouveau », au bout de l'étagère, crée un classeur avec un nom et une couleur. Ses cartes se suivent
+- « Nouveau », au bout de l'étagère, crée un classeur avec un nom, une couleur et une catégorie (`src/lib/categories.js`). Ses cartes se suivent
   de pochette en pochette ; on les ajoute depuis sa page, par photo ou au scanner (« Ranger dans »).
 - Un exemplaire n'est qu'à un seul endroit : le ranger dans un classeur personnel l'enlève de la page
   de son Pokémon. Supprimer un classeur personnel y remet ses cartes.

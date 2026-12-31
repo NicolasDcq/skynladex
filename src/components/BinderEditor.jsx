@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { createBox, deleteBox, editBox, NAME_MAX, setBinderColor } from "../lib/collection.js";
+import { DEFAULT_CATEGORY, listCategories } from "../lib/categories.js";
+import { createBox, deleteBox, editBox, NAME_MAX, setBinderColor, useCollection } from "../lib/collection.js";
 import { COVERS, coverStyle } from "../lib/cover.js";
 import { plural } from "../lib/format.js";
 
+const NEW = "\n"; // choix « Nouvelle catégorie… » : aucun nom ne contient de retour à la ligne
+
 /**
- * Créer un classeur (sans `binder`), ou modifier celui donné : { id, name, color, cards, box }.
+ * Créer un classeur (sans `binder`), ou modifier celui donné : { id, name, color, category, cards, box }.
  * Un classeur de Pokémon n'a que sa couleur à régler.
  */
 export default function BinderEditor({ binder, onClose, onDeleted }) {
   const ref = useRef(null);
   const [name, setName] = useState(binder?.name ?? "");
   const [color, setColor] = useState(binder?.color ?? "");
+  const categories = listCategories(useCollection()).map((c) => c.name);
+  const [category, setCategory] = useState(binder?.category || DEFAULT_CATEGORY);
+  const [newCategory, setNewCategory] = useState("");
   const [deleting, setDeleting] = useState(false);
   const named = !binder || binder.box;
   const custom = !COVERS.some((c) => c.color === color);
@@ -22,9 +28,10 @@ export default function BinderEditor({ binder, onClose, onDeleted }) {
 
   const submit = (e) => {
     e.preventDefault();
-    const change = { name: name.trim(), color };
+    const chosen = (category === NEW ? newCategory : category).trim();
+    const change = { name: name.trim(), color, category: chosen === DEFAULT_CATEGORY ? "" : chosen };
     if (!binder) {
-      const id = createBox(change.name, color);
+      const id = createBox(change);
       if (!id) return;
       onClose();
       window.location.hash = `classeur-${id}`;
@@ -64,6 +71,34 @@ export default function BinderEditor({ binder, onClose, onDeleted }) {
                   placeholder="Doublons, Full Art…"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+            )}
+            {named && (
+              <label>
+                Catégorie
+                <select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                  <option value={NEW}>Nouvelle catégorie…</option>
+                </select>
+              </label>
+            )}
+            {named && category === NEW && (
+              <label>
+                Nom de la catégorie
+                <input
+                  className="field"
+                  required
+                  autoFocus
+                  pattern=".*\S.*"
+                  title="Donne un nom à la catégorie"
+                  maxLength={NAME_MAX}
+                  autoComplete="off"
+                  placeholder="Échanges, Rares…"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
                 />
               </label>
             )}

@@ -12,7 +12,7 @@ export { isBox, NAME_MAX, parseCollection, POCKET_CHOICES } from "./collectionDa
  * n = exemplaires, t = date d'ajout, slot = pochette (0 = première de la première page). Les infos de la carte sont copiées pour que
  * les classeurs s'affichent sans interroger l'API.
  * À côté des cartes :
- *   boxes : les classeurs créés à la main, { id: { name, color, t, cards: comme ci-dessus, plus num } }
+ *   boxes : les classeurs créés à la main, { id: { name, color, category, t, cards: comme ci-dessus, plus num } }
  *   colors : la couleur des classeurs de Pokémon qui ne sont pas noirs, { "3": "#b3262e" }
  * Un exemplaire est à un seul endroit : sur la page de son Pokémon, ou dans un classeur créé à la main.
  * Cet endroit s'appelle `where` dans le code : un numéro de Pokémon, ou l'identifiant du classeur.
@@ -206,9 +206,9 @@ export function moveCopies(from, key, to, n) {
 /* ---------- Classeurs créés à la main, et couleurs ---------- */
 
 /** Crée un classeur et renvoie son identifiant, ou null s'il n'a pas pu être enregistré. */
-export function createBox(name, color) {
+export function createBox({ name, color, category }) {
   const id = `b${Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("")}`;
-  const box = { name, color, t: Date.now(), cards: {} };
+  const box = { name, color, category, t: Date.now(), cards: {} };
   return save({ ...state, boxes: { ...state.boxes, [id]: box } }) ? id : null;
 }
 

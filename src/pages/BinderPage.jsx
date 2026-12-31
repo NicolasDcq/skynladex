@@ -322,7 +322,7 @@ export default function BinderPage({ binder, at }) {
     >
       <BinderTop
         title={title}
-        region={gen?.region}
+        region={gen?.region ?? box?.category}
         cards={cards}
         filled={filled}
         size={size}
@@ -438,7 +438,7 @@ export default function BinderPage({ binder, at }) {
       {picking && <BoxPicker id={id} onClose={() => setPicking(false)} />}
       {editing && (
         <BinderEditor
-          binder={{ id, name: title, color, cards, box: Boolean(box) }}
+          binder={{ id, name: title, color, category: box?.category, cards, box: Boolean(box) }}
           onClose={() => setEditing(false)}
           onDeleted={() => window.location.replace("#classeurs")}
         />

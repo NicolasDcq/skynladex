@@ -86,6 +86,7 @@ export function cleanCollection(data) {
     boxes[id] = {
       name: text(box.name).trim().slice(0, NAME_MAX) || "Sans nom",
       color: color(box.color),
+      category: text(box.category).trim().slice(0, NAME_MAX),
       t: count(box.t),
       cards: cleanOwned(box.cards, true),
     };
@@ -138,6 +139,7 @@ export function mergeCollections(base, local, remote) {
     boxes[id] = {
       name: pick(known, was?.name, one.name, other.name),
       color: pick(known, was?.color, one.color, other.color),
+      category: pick(known, was?.category ?? "", one.category ?? "", other.category ?? ""),
       t: other.t,
       cards: kept,
     };
