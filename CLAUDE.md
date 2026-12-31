@@ -1,0 +1,81 @@
+# SkynlaDex : décisions du projet
+
+Toujours répondre en français, avec des mots simples. Le fonctionnement et l'organisation du code sont dans
+`README.md` ; ce fichier dit ce qui a été décidé et pourquoi. Le tenir à jour à chaque nouvelle décision.
+
+## État (31 décembre 2026)
+
+- En ligne : https://skynladex.vercel.app, dépôt privé GitHub `NicolasDcq/skynladex`, branche `main`.
+  Chaque `git push` met le site à jour. Ne pousser qu'avec l'accord de l'utilisateur.
+- La collection de référence est désormais **celle du site** (base Upstash Redis, mot de passe). Celle du PC
+  (`donnees/`, http://localhost:5173) est séparée : les deux ne se synchronisent pas.
+- L'import des 69 cartes du PC vers le site n'a pas été confirmé par l'utilisateur.
+- L'accès par Tailscale existe toujours dans le code, mais Tailscale n'est pas installé : Vercel l'a remplacé.
+
+## Décidé par l'utilisateur
+
+**But.** Un vrai gestionnaire de cartes qui reflète ses vrais classeurs : voir les cartes possédées, Pokémon par
+Pokémon, de n'importe où, sur téléphone comme sur PC.
+
+**Classeurs**
+- 21 classeurs, noirs par défaut et tous de même largeur ; chacun peut changer de couleur.
+- Il peut créer d'autres classeurs, avec un nom et une couleur.
+- Un Pokémon occupe une ou plusieurs pages, **recto verso** comme dans la vraie vie.
+- Un classeur se feuillette comme un vrai, cartes bien visibles. L'ordre des cartes est le sien, déplacées à la main.
+- Pastille de prix sur chaque carte et valeur estimée du classeur entier.
+
+**Cartes**
+- Ajout par photo (appareil photo du téléphone compris) et scanner qui dit s'il l'a déjà, avec le prix.
+- Versions : proposer **seulement les tirages qui existent réellement**, nommés précisément (Holo Cosmos, Reverse
+  Copain Ball, tampon GameStop…), jamais un fourre-tout. Tampons et jumbos derrière « Tirages spéciaux ».
+- Le motif d'une reverse se choisit à la main après le scan ; la reverse simple est devinée, à confirmer.
+- Langue de chaque carte montrée par un petit drapeau rond, y compris le français.
+- Onglet Séries : cartes possédées et manquantes, extension par extension.
+
+**Apparence**
+- Moderne et professionnelle, **pas de skin Pokédex**, agréable sur téléphone et sur PC.
+- Détails fins : l'anneau métallique épais sur la tranche a été refusé (« pas du tout esthétique »), il fait 2 px.
+- Pas de gros menus : la langue se choisit dans une petite pastille.
+- Pas de titre du genre « Dans quel classeur ? » sur l'accueil (« ça fait pas application pro »).
+- Téléphone : barre fixe en haut, logo à gauche, interrupteur clair / sombre à droite. Sur PC, il est au bout du menu.
+- En-tête d'un classeur : titre, puis cartes / Pokémon / cote en colonnes, même style sur téléphone et PC.
+- Nom : SkynlaDex. Logo : classeur noir à anneaux et carte bleue à étoile (`public/icone.svg`).
+
+## Choisi par Claude, jamais confirmé (modifiable sans regret)
+
+- 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
+- Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
+- Un exemplaire n'est qu'à un seul endroit : classeur du Pokémon ou classeur personnel.
+- Séries, photo et scanner : cartes Pokémon seulement, sans Dresseur ni Énergie. Proposé, il n'a pas donné suite.
+- Drapeau britannique pour l'anglais, alors qu'il avait dit « Angleterre ». Annoncé, sans objection.
+- Barre du haut absente des pages de détail (classeur, Pokémon, série), qui ont leur propre en-tête.
+- Site : mot de passe de 10 caractères au moins, retenu un an par appareil ; changements relus chaque minute.
+
+## Choix techniques
+
+- Cartes, versions et cotes Cardmarket : TCGdex, sans clé. Les reverses que TCGdex oublie sont retrouvées grâce aux
+  ventes TCGplayer contenues dans ses fiches (`src/lib/versions.js`).
+- Aucune source libre n'a d'image des reverses : le reflet est dessiné par l'application.
+- Pokécardex, sa référence : pas d'API publique trouvée et le site interdit les robots d'IA. **Ne pas l'explorer.**
+- Reconnaissance des cartes dans le navigateur (OpenCV) : gratuite, et aucune photo n'est envoyée.
+- Clé d'une carte : `carte~version@langue`. Les parties version et langue manquent si c'est celle de base. Changer un
+  identifiant de version existant ferait perdre le lien avec des cartes déjà rangées.
+- Drapeaux en SVG : Windows n'affiche pas ceux des émojis.
+- `public/images/` doit rester dans Git : ces images manqueraient au site, et leur source ferme le 1er mars 2027.
+
+## Règles de travail
+
+- Ne jamais modifier `donnees/` ni `photos-reverse/` (ses vraies données), ni les envoyer en ligne ou dans Git.
+- Ne jamais demander, afficher ni noter son mot de passe ou les clés de la base.
+- `dist/` est servi en direct sur le PC : construire et tester dans un autre dossier (`--outDir dist-essai`), avec
+  une copie de la collection et une autre adresse, puis seulement `npm run build`. Supprimer ensuite `dist-essai`.
+- Toujours vérifier à 375 px et sur PC, en clair et en sombre, avant de dire que c'est fait.
+- Redémarrer le serveur du PC seulement si `serveur/serveur.mjs` ou `src/lib/collectionData.js` change.
+- `collectionData.js` est partagé par l'application, le serveur du PC et le site : y toucher demande de vérifier
+  qu'aucune carte ne se perd (fusion, ancienne page restée ouverte).
+
+## Limites connues
+
+- Détection des reverses réglée sur deux vraies reverses seulement : à affiner avec d'autres photos.
+- Jamais testé par Claude : un vrai téléphone, la caméra en direct, la langue réglée d'un coup sur plusieurs cartes.
+- Les copies quotidiennes du site sont dans la même base que la collection : conseiller une sauvegarde par mois.
