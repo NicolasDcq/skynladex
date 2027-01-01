@@ -145,12 +145,14 @@ est découpée en cartes (OpenCV), puis chacune est comparée à ces empreintes.
 - Quand une nouvelle extension sort : `npm run index`, puis `npm run build` (internet nécessaire). Cela
   ajoute aussi au catalogue les cartes que TCGdex ne rattache pas encore à un Pokémon, et celles qui
   n'ont qu'une fiche anglaise (marquées « en anglais »).
-- Images absentes de TCGdex : prises chez pokemontcg.io (en anglais) et copiées dans `public/images/`, à
-  conserver car ce service ferme le 1er mars 2027 ; sinon dans une autre langue de TCGdex.
+- Images absentes de TCGdex (`scripts/extra-images.mjs`) : malie.io en français pour les promos récentes, puis
+  pokemontcg.io et TCGplayer en anglais, copiées dans `public/images/` (à conserver : pokemontcg.io ferme le
+  1er mars 2027) ; sinon dans une autre langue de TCGdex.
+- Après `npm run index`, relancer dans l'ordre `npm run series`, `npm run reflets` et `npm run versions`.
 - Aucune source libre n'a d'image des reverses : le reflet affiché est dessiné par l'application.
 - Reverses devinées en photo et au scan (`src/vision/foil.js`), à confirmer : seuils réglés sur deux vraies
   reverses seulement. Sans reflet visible sur la photo, une reverse passe pour une normale.
-- Les cartes Dresseur et Énergie, et celles sans image dans TCGdex, ne sont pas reconnues.
+- Les cartes Dresseur et Énergie, et la centaine sans image nulle part (McDonald's français surtout), ne sont pas reconnues.
 - La caméra en direct exige `localhost` ou une adresse en `https`. Sinon, « Utiliser une photo ».
 
 ## Organisation

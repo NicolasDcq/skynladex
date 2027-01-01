@@ -1,13 +1,17 @@
 /*
  * Images des cartes que TCGdex n'a ni en français ni en anglais. Dans l'ordre :
- *  1. pokemontcg.io, en anglais. Ce service ferme le 1er mars 2027 : on en garde une copie dans
- *     public/images/, et les copies déjà faites suffisent ensuite ;
- *  2. TCGdex dans une autre langue.
+ *  1. malie.io, en français, pour les promos récentes ;
+ *  2. pokemontcg.io, en anglais (ce service ferme le 1er mars 2027) ;
+ *  3. TCGplayer, en anglais, par le numéro de produit que donne la fiche TCGdex ;
+ *  4. TCGdex dans une autre langue.
+ * Les trois premières sont copiées dans public/images/ ; les copies déjà faites suffisent ensuite.
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
 const DATA = "https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master/cards/en";
+const MALIE = "https://cdn.malie.io/file/malie-io/tcgl/export/";
+const MALIE_SETS = { mep: "mebsp", svp: "svbsp", swshp: "swshbsp" };
 const COPIES = new URL("../public/images/", import.meta.url);
 
 /** Extension TCGdex : la même chez pokemontcg.io. */
@@ -27,7 +31,7 @@ const number = (s) => decodeURIComponent(s).toLowerCase().replace(/\d+/, (d) => 
 const fileName = (id) => id.replace(/[^\w.-]/g, "_");
 
 /**
- * cards : [{ id, localId, set, english, dex }]. Renvoie Map(id -> image), où image est
+ * cards : [{ id, localId, name, set, english, dex }]. Renvoie Map(id -> image), où image est
  * « images/… » pour une copie, ou une adresse TCGdex.
  */
 export async function extraImages(cards, { get, pool, api }) {
@@ -40,12 +44,35 @@ export async function extraImages(cards, { get, pool, api }) {
     return false;
   });
 
+  const save = async (c, file) => {
+    const image = sharp(file).resize({ width: 245 }).webp({ quality: 82 });
+    writeFileSync(copy(c), await image.toBuffer());
+    found.set(c.id, `images/${fileName(c.id)}`);
+  };
+
+  const index = (await get(`${MALIE}index.json`, "json").catch(() => null))?.["fr-FR"] ?? {};
+  for (const [set, name] of Object.entries(MALIE_SETS)) {
+    const mine = todo.filter((c) => c.set === set);
+    if (!mine.length || !index[name]) continue;
+    const list = (await get(MALIE + index[name].path, "json").catch(() => null)) ?? [];
+    await pool(mine, async (c) => {
+      const same = list.find((o) => number(o.collector_number?.full ?? "") === number(c.localId.replace(/^\D+/, "")) && plain(o.name) === plain(c.name));
+      const url = same?.images?.tcgl?.png?.front ?? same?.images?.tcgl?.jpg?.front;
+      try {
+        const file = url && (await get(url, "buffer"));
+        if (file) await save(c, file);
+      } catch {
+        // Image illisible : on essaie les autres sources.
+      }
+    });
+  }
+
   const lists = new Map();
   const wanted = [...new Set(todo.flatMap((c) => SETS[c.set] ?? []))];
   await pool(wanted, async (id) => {
     lists.set(id, (await get(`${DATA}/${id}.json`, "json").catch(() => null)) ?? []);
   });
-  await pool(todo, async (c) => {
+  await pool(todo.filter((c) => !found.has(c.id)), async (c) => {
     // Le Pokémon doit être le même : un numéro seul pourrait désigner une autre carte.
     const same = (SETS[c.set] ?? [])
       .flatMap((id) => lists.get(id))
@@ -56,11 +83,21 @@ export async function extraImages(cards, { get, pool, api }) {
     if (!match) return;
     try {
       const file = await get(match.images.small, "buffer");
-      if (!file) return;
-      writeFileSync(copy(c), await sharp(file).resize({ width: 245 }).webp({ quality: 82 }).toBuffer());
-      found.set(c.id, `images/${fileName(c.id)}`);
+      if (file) await save(c, file);
     } catch {
       // Image illisible : on essaie les autres langues.
+    }
+  });
+
+  await pool(todo.filter((c) => !found.has(c.id)), async (c) => {
+    try {
+      const path = encodeURIComponent(c.id);
+      const details = (await get(`${api}/fr/cards/${path}`, "json")) ?? (await get(`${api}/en/cards/${path}`, "json"));
+      const product = details?.variants_detailed?.map((v) => v.thirdParty?.tcgplayer).find(Boolean);
+      const file = product && (await get(`https://tcgplayer-cdn.tcgplayer.com/product/${product}_in_1000x1000.jpg`, "buffer"));
+      if (file) await save(c, file);
+    } catch {
+      // Ni produit ni image : on essaie les autres langues.
     }
   });
 

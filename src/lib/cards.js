@@ -95,9 +95,14 @@ export async function fetchCards(num) {
   return [...known, ...added].sort((a, b) => byRelease(b, a));
 }
 
-/** Adresse TCGdex, ou copie gardée dans public/images/ (une seule taille). */
-export const cardImage = (card, size = "low") =>
-  card.img && (card.img.startsWith("images/") ? `${card.img}.webp` : `${card.img}/${size}.webp`);
+/**
+ * Adresse TCGdex, ou copie gardée dans public/images/ (une seule taille). Une carte rangée quand elle
+ * n'avait pas d'image essaie sa copie, arrivée depuis ; à défaut, CardImage la dessine.
+ */
+export function cardImage(card, size = "low") {
+  const img = card.img || (card.id && `images/${card.id.replace(/[^\w.-]/g, "_")}`);
+  return img && (img.startsWith("images/") ? `${img}.webp` : `${img}/${size}.webp`);
+}
 
 /** Numéro tel qu'imprimé : « 136/189 », ou « SM169 » pour une promo. */
 export const cardNumber = (card) =>

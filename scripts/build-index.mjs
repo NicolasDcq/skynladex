@@ -138,8 +138,8 @@ if (existsSync(idsFile) && existsSync(thumbsFile)) {
 const missing = cards.filter((c) => !thumbs.has(c.image));
 console.log(`${missing.length} images à lire`);
 let done = 0;
-let failed = 0;
-await pool(missing, async (c) => {
+const broken = [];
+const readThumb = async (c) => {
   try {
     const file = c.image.startsWith("images/")
       ? readFileSync(new URL(`../public/${c.image}.webp`, import.meta.url))
@@ -156,11 +156,23 @@ await pool(missing, async (c) => {
     appendFileSync(thumbsFile, thumb);
     appendFileSync(idsFile, `${c.image}\n`);
   } catch {
-    failed += 1;
+    broken.push(c);
   }
   if (++done % 1000 === 0) console.log(`${done}/${missing.length}`);
-});
-if (failed) console.log(`${failed} images illisibles, ignorées`);
+};
+await pool(missing, readThumb);
+// Images annoncées par TCGdex mais introuvables : mêmes secours que pour les cartes sans image.
+if (broken.length) {
+  const list = broken.splice(0);
+  const rescue = await extraImages(
+    list.map((c) => ({ ...c, set: setIdOf(c), english: englishName.get(c.id), dex: dexOf.get(c.id) })),
+    { get, pool, api: API },
+  );
+  const saved = list.filter((c) => rescue.get(c.id)?.startsWith("images/"));
+  for (const c of saved) c.image = rescue.get(c.id);
+  await pool(saved.filter((c) => !thumbs.has(c.image)), readThumb);
+  console.log(`${list.length} images illisibles, ${saved.length - broken.length} retrouvées ailleurs`);
+}
 
 const kept = cards.filter((c) => thumbs.has(c.image));
 const raws = kept.map((c) => rawDescriptor(thumbs.get(c.image)));

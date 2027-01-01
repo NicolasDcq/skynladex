@@ -13,7 +13,7 @@ export default function CardImage({ card, size = "low", version = card.version }
   const [failed, setFailed] = useState([]);
   const [loaded, setLoaded] = useState(""); // le vrai reflet attend la carte : seul, il ferait une tache
   // Dans la langue de la carte si cette image existe, sinon celle du catalogue.
-  const src = [cardImage({ ...card, img: imageIn(card) }, size), cardImage(card, size)].find((s) => s && !failed.includes(s));
+  const src = [cardImage({ ...card, img: imageIn(card) }, size), cardImage(card, size), cardImage({ id: card.id })].find((s) => s && !failed.includes(s));
   const pattern = version ? versionFoil(version) : "";
   const foil = pattern ? ` foil foil-${pattern}${pattern === "en" ? ` ${energyOf(card)}` : ""}` : "";
   if (!src) {

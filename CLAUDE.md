@@ -105,6 +105,9 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Reverse Énergie : reflet discret, on doit d'abord voir la carte ; seul le bas est teinté, jusqu'au bord argenté, sans cadre visible ; le liseré gauche des cartes récentes est recouvert (`.foil-margin`) (jamais le titre ni l'image, à sa demande), avec un grand disque et le vrai symbole du type, d'après ses trois modèles
   (`src/energies.css`). Le type vient de `src/data/energies.js` (`npm run energies`, à relancer si une nouvelle série a ce motif).
 - Pokécardex, sa référence : pas d'API publique trouvée et le site interdit les robots d'IA. **Ne pas l'explorer.**
+- Une carte sans image n'est pas reconnue par le scanner (cas signalé : Méga-Kangourex-ex MEP 025). Images de secours :
+  malie.io puis pokemontcg.io puis TCGplayer, copiées dans `public/images/` par `npm run index`. À relancer quand
+  des promos sortent.
 - Reconnaissance des cartes dans le navigateur (OpenCV) : gratuite, et aucune photo n'est envoyée.
 - Clé d'une carte : `carte~version@langue#état`. Les parties version et langue manquent si c'est celle de base, l'état si
   c'est Near Mint. Changer un
