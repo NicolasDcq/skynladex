@@ -3,6 +3,7 @@ import CardImage from "../components/CardImage.jsx";
 import CardPicker from "../components/CardPicker.jsx";
 import DestinationSelect from "../components/DestinationSelect.jsx";
 import EngineStatus from "../components/EngineStatus.jsx";
+import { ConditionBadge } from "../components/Condition.jsx";
 import Flag from "../components/Flag.jsx";
 import VersionList from "../components/VersionList.jsx";
 import { useDestination } from "../hooks/useDestination.js";
@@ -149,10 +150,10 @@ function Verdict({ matches, card, foil, onEdit, onNext }) {
           {card.set}, {cardNumber(card)}
         </p>
         <ScanPrice prices={prices} versions={certain} foil={foil} />
-        {owned.map(({ key, version, lang, n, slot, where: at }) => (
+        {owned.map(({ key, version, lang, state, n, slot, where: at }) => (
           <p key={`${at}-${key}`}>
             <b>
-              <Flag lang={lang} /> {label(version)}, {langName(lang).toLowerCase()}
+              <Flag lang={lang} /> {label(version)}, {langName(lang).toLowerCase()} {state && <ConditionBadge state={state} />}
             </b>{" "}
             : {plural(n, "exemplaire")},{" "}
             {whereName(collection, at, "classeur")},{" "}

@@ -1,6 +1,7 @@
 import { euros, shortEuros } from "../lib/format.js";
 import { genStyle } from "../lib/genStyle.js";
 import { pad } from "../lib/pokedex.js";
+import { conditionName } from "../lib/conditions.js";
 import { foreignName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 import Artwork from "./Artwork.jsx";
@@ -49,7 +50,7 @@ export default function BinderSheet({ sheet, side, pockets, priceOf, onOpen }) {
               key={i}
               className="pocket"
               type="button"
-              aria-label={[card.name, versionBadge(card.version), foreignName(card), card.set, price !== null && euros(price)].filter(Boolean).join(", ")}
+              aria-label={[card.name, versionBadge(card.version), foreignName(card), conditionName(card.state), card.set, price !== null && euros(price)].filter(Boolean).join(", ")}
               onClick={() => onOpen(card)}
             >
               <CardImage card={card} />

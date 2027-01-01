@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { setDestination } from "../hooks/useDestination.js";
 import { searchCards } from "../lib/cards.js";
 import { allCards, moveCopies, useCollection, whereName } from "../lib/collection.js";
+import { conditionName } from "../lib/conditions.js";
 import { foreignName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 import CardBadges from "./CardBadges.jsx";
@@ -61,7 +62,7 @@ export default function BoxPicker({ id, onClose }) {
             <button
               className="catalog-card"
               type="button"
-              aria-label={[c.name, versionBadge(c.version), foreignName(c), c.set, whereName(collection, c.where)].filter(Boolean).join(", ")}
+              aria-label={[c.name, versionBadge(c.version), foreignName(c), conditionName(c.state), c.set, whereName(collection, c.where)].filter(Boolean).join(", ")}
               onClick={() => {
                 if (moveCopies(c.where, c.key, id, 1))
                   setMessage(`Carte rangée ici : ${c.name}${c.n > 1 ? ` ; il en reste ${c.n - 1} ailleurs` : ""}.`);

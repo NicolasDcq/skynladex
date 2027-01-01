@@ -3,6 +3,7 @@ import CardImage from "../components/CardImage.jsx";
 import CardPicker from "../components/CardPicker.jsx";
 import DestinationSelect from "../components/DestinationSelect.jsx";
 import EngineStatus from "../components/EngineStatus.jsx";
+import { ConditionSelect } from "../components/Condition.jsx";
 import LanguageSelect from "../components/LanguageSelect.jsx";
 import VersionSelect from "../components/VersionSelect.jsx";
 import { useDestination } from "../hooks/useDestination.js";
@@ -34,6 +35,7 @@ export default function PhotoPage() {
   const has = (card, version = "", lang = nativeLang(card)) =>
     locationsOf(collection, card).some((c) => c.version === version && c.lang === lang);
   const [allLang, setAllLang] = useState(""); // langue choisie pour toute la photo
+  const [allState, setAllState] = useState(""); // état choisi pour toute la photo
 
   // Une carte sûre et nouvelle est cochée ; un doute ou une carte déjà possédée se confirme.
   const toItem = async ({ quad, matches }) => {
@@ -44,7 +46,7 @@ export default function PhotoPage() {
     const version = foil === "motif" ? null : foil;
     const lang = allLang || nativeLang(card);
     const owned = version !== null && has(card, version, lang);
-    return { key: nextKey++, quad, matches, card, version, lang, foil, sure, owned, checked: sure && !owned && version !== null };
+    return { key: nextKey++, quad, matches, card, version, lang, state: allState, foil, sure, owned, checked: sure && !owned && version !== null };
   };
 
   const analyse = async (e) => {
@@ -192,6 +194,20 @@ export default function PhotoPage() {
                   />
                 </label>
               )}
+              {items.length > 1 && (
+                <label className="destination">
+                  État des cartes
+                  <ConditionSelect
+                    label="État de toutes les cartes"
+                    placeholder="Une par une"
+                    value={allState}
+                    onChange={(state) => {
+                      setAllState(state);
+                      if (state) setItems((list) => list.map((i) => ({ ...i, state })));
+                    }}
+                  />
+                </label>
+              )}
               <ol className="found">
                 {items.map((item, i) => (
                   <li key={item.key}>
@@ -237,6 +253,12 @@ export default function PhotoPage() {
                         value={item.lang}
                         onChange={(lang) => update(item.key, inLang(item, lang))}
                       />
+                      <ConditionSelect
+                        label={`État de ${item.card.name}`}
+                        placeholder="État"
+                        value={item.state}
+                        onChange={(state) => update(item.key, { state })}
+                      />
                       <button className="plain" type="button" onClick={() => setEditing(item)}>
                         Corriger
                       </button>
@@ -262,10 +284,10 @@ export default function PhotoPage() {
             const lang = allLang || nativeLang(card);
             const owned = has(card, "", lang);
             const choice = { card, version: "", lang, foil: "", owned, sure: true, checked: !owned };
-            if (editing.key !== null) update(editing.key, choice);
+            if (editing.key !== null) update(editing.key, choice); // son état reste
             else {
               const { quad, matches } = editing;
-              setItems((list) => [...list, { key: nextKey++, quad, matches, ...choice }]);
+              setItems((list) => [...list, { key: nextKey++, quad, matches, state: allState, ...choice }]);
             }
             setEditing(null);
           }}

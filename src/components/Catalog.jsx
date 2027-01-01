@@ -59,7 +59,7 @@ export default function Catalog({ num, onOpen }) {
   const same = (c) => (v) => v.id === c.id && v.version === c.version;
   const details = (c) =>
     [
-      ...here.filter(same(c)).filter((v) => v.lang !== nativeLang(c)).map((v) => `${langBadge(v) || "FR"} ×${v.n}`),
+      ...here.filter(same(c)).filter((v) => v.state || v.lang !== nativeLang(c)).map((v) => `${[v.lang !== nativeLang(c) && (langBadge(v) || "FR"), v.state].filter(Boolean).join(" ")} ×${v.n}`),
       ...elsewhere.filter(same(c)).map((v) => `${v.n} dans ${whereName(collection, v.where)}`),
     ].join(", ");
   const matches = cardMatcher(query);

@@ -705,7 +705,16 @@ svg {
 .badges { flex-wrap: nowrap; align-items: flex-start; }
 .badges .badge { position: static; min-width: 0; }
 .flag { flex: none; width: 22px; height: 22px; border-radius: 50%; stroke: none; stroke-linecap: butt; box-shadow: 0 0 0 1.5px #fff, 0 1px 5px 1px rgb(0 0 0 / 0.45); }
-.badges .flag { margin-left: auto; }
+.badges-end { display: grid; flex: none; justify-items: center; gap: 4px; margin-left: auto; }
+.state { display: inline-block; flex: none; min-width: 26px; padding: 3px 5px; border-radius: 6px; background: var(--state, #c9ccd3); color: #17181c; font-size: 11px; font-weight: 800; line-height: 1.1; text-align: center; }
+.badges .state { box-shadow: 0 1px 5px rgb(0 0 0 / 0.4); }
+.state-MT { --state: #4fd0e0; }
+.state-NM { --state: #6ccf78; }
+.state-EX { --state: #b6ca4a; }
+.state-GD { --state: #f2ca45; }
+.state-LP { --state: #f7a84b; }
+.state-PL { --state: #f59a94; }
+.state-PO { --state: #ee6a66; }
 .verdict-text .flag { width: 18px; height: 18px; margin: 0 4px -3px 2px; }
 @media (max-width: 600px) { .leaf-pockets .flag { width: 19px; height: 19px; } }
 .lang-select { min-width: 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 16px; }
@@ -721,7 +730,8 @@ svg {
 .card-dialog:focus { outline: none; }
 .card-dialog-end { display: flex; gap: 10px; margin-top: 10px; }
 .card-dialog-end > * { flex: 1 1 auto; }
-@media (max-width: 600px) { .found-tools .lang-select { grid-row: 1; grid-column: 2; } .found-tools .plain { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .found-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .review > div { min-width: 0; } }
 .move select:first-of-type:not(:last-of-type) { flex-basis: 100%; }
 
 /* En-tête d'un classeur */
@@ -852,6 +862,8 @@ svg {
   .leaf-pockets .badges { inset: 4px 4px auto; }
   .leaf-pockets .badge { padding: 2px 5px; font-size: 10px; }
   .leaf-pockets .flag { width: 15px; height: 15px; }
+  .leaf-pockets .badges-end { gap: 3px; }
+  .leaf-pockets .state { min-width: 20px; padding: 2px 3px; border-radius: 5px; font-size: 9.5px; }
 }
 
 /* En-tête d'un classeur sur téléphone : titre à gauche, réglages à droite */

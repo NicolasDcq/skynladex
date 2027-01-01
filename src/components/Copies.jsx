@@ -1,10 +1,10 @@
 import { copiesOf, setCopies, useCollection } from "../lib/collection.js";
 import { nativeLang } from "../lib/languages.js";
 
-/** « Ajouter », puis un compteur d'exemplaires une fois la carte possédée, pour une version et une langue, à un endroit. */
-export default function Copies({ where, card, version = "", lang = nativeLang(card), label = "" }) {
-  const n = copiesOf(useCollection(), where, card, version, lang);
-  const change = (next) => setCopies(where, card, next, version, lang);
+/** « Ajouter », puis un compteur d'exemplaires une fois la carte possédée, pour une version et une langue, à un endroit ; tous états confondus sans state. */
+export default function Copies({ where, card, version = "", lang = nativeLang(card), state, label = "" }) {
+  const n = copiesOf(useCollection(), where, card, version, lang, state);
+  const change = (next) => setCopies(where, card, next, version, lang, state);
   const suffix = label && `, ${label}`;
   if (!n) {
     return (

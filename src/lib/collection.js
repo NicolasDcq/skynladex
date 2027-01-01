@@ -16,8 +16,8 @@ export { isBox, NAME_MAX, parseCollection, POCKET_CHOICES } from "./collectionDa
  *   colors, names, categories : ce qui a été changé aux classeurs de Pokémon, { "3": "#b3262e" }
  * Un exemplaire est à un seul endroit : sur la page de son Pokémon, ou dans un classeur créé à la main.
  * Cet endroit s'appelle `where` dans le code : un numéro de Pokémon, ou l'identifiant du classeur.
- * Une version particulière (reverse, holo…) ou une autre langue est une carte à part :
- * « swsh3-136~r », « swsh3-136~r@en » (versions.js, languages.js).
+ * Une version particulière (reverse, holo…), une autre langue ou un autre état a sa propre pochette :
+ * « swsh3-136~r », « swsh3-136~r@en », « swsh3-136~r@en#NM » (versions.js, languages.js, conditions.js).
  * `sync`, à côté, retient le dernier état commun avec le serveur (voir sync.js). Tout est dans une
  * seule clé : la collection et ce repère ne peuvent pas se contredire.
  */
@@ -121,35 +121,48 @@ function put(collection, where, key, card, n) {
   return withOwned(collection, where, owned);
 }
 
-/** Clé d'une carte dans une version et une langue (celle de sa fiche si elle n'est pas donnée). */
-const keyOf = (card, version, lang) => versionKey(card.id, version, lang === nativeLang(card) ? "" : lang);
+/** Clé d'une carte dans une version, une langue (celle de sa fiche si elle n'est pas donnée) et un état. */
+const keyOf = (card, version, lang, state) => versionKey(card.id, version, lang === nativeLang(card) ? "" : lang, state);
 
-/** Ajoute un exemplaire de chaque [{ card, version, lang }], à la suite, dans l'ordre donné. */
+/** La même carte quel que soit son état. */
+const sameCard = (key) => key.split("#")[0];
+
+/** Ajoute un exemplaire de chaque [{ card, version, lang, state }], à la suite, dans l'ordre donné. */
 export function addCards(list, box = "") {
   let next = state;
-  list.forEach(({ card, version, lang }, i) => {
+  list.forEach(({ card, version, lang, state: condition }, i) => {
     const num = ownedWhere(state, card) ?? card.dex[0];
-    next = put(next, box || num, keyOf(card, version, lang), { ...infoOf(card), t: Date.now() + i, num }, 1);
+    next = put(next, box || num, keyOf(card, version, lang, condition), { ...infoOf(card), t: Date.now() + i, num }, 1);
   });
   return save(next);
 }
 
-/** Corrige la langue d'une carte ; elle garde sa pochette, ou rejoint celle qui a déjà cette langue. */
-export function changeLang(where, key, lang) {
+/** Corrige la langue ou l'état d'une carte ; elle garde sa pochette, ou rejoint la même carte si elle y est déjà. */
+export function relabel(where, key, change) {
   const owned = { ...ownedAt(state, where) };
   const card = owned[key];
-  const { id, version } = splitKey(key);
-  const next = keyOf({ ...card, id }, version, lang);
-  if (!card || next === key) return;
+  if (!card) return;
+  const { id, version, lang, state: condition } = { ...splitKey(key), ...change };
+  const next = keyOf({ ...card, id }, version, lang, condition);
+  if (next === key) return;
   delete owned[key];
   owned[next] = owned[next] ? { ...owned[next], n: owned[next].n + card.n } : card;
   save(withOwned(state, where, owned));
 }
 
-/** Fixe le nombre d'exemplaires d'une version d'une carte ; 0 la retire. */
-export function setCopies(where, card, n, version, lang) {
-  const key = keyOf(card, version, lang);
+/**
+ * Fixe le nombre d'exemplaires d'une version d'une carte ; 0 la retire. Sans état donné, n compte tous
+ * les états : on en ajoute un à la première pochette, on en retire un d'abord là où l'état n'est pas précisé.
+ */
+export function setCopies(where, card, n, version, lang, condition) {
   const owned = { ...ownedAt(state, where) };
+  let key = keyOf(card, version, lang, condition);
+  if (condition === undefined) {
+    const mine = Object.keys(owned).filter((k) => sameCard(k) === key).sort((a, b) => owned[a].slot - owned[b].slot);
+    const more = n - mine.reduce((sum, k) => sum + owned[k].n, 0);
+    if (mine.length && !(more < 0 && owned[key])) key = more < 0 ? mine.at(-1) : mine[0];
+    n = (owned[key]?.n ?? 0) + more;
+  }
   if (n > 0) {
     // Une carte retirée par erreur puis remise retrouve sa pochette si elle est restée libre.
     const free = card.slot >= 0 && !Object.values(owned).some((c) => c.slot === card.slot);
@@ -245,16 +258,21 @@ export const exportCollection = () => JSON.stringify(state, null, 1);
 
 /** key : clé dans la collection ; id : carte TCGdex ; version : "" pour celle de base. */
 const toList = (owned = {}) => Object.entries(owned).map(([key, c]) => {
-    const { id, version, lang } = splitKey(key);
-    return { key, id, version, lang: lang || nativeLang(c), ...c };
+    const { id, version, lang, state } = splitKey(key);
+    return { key, id, version, lang: lang || nativeLang(c), state, ...c };
   });
 
 /** Cartes rangées à un endroit, dans l'ordre des pochettes. */
 export const ownedCards = (collection, where) =>
   toList(ownedAt(collection, where)).sort((a, b) => a.slot - b.slot);
 
-export const copiesOf = (collection, where, card, version, lang) =>
-  ownedAt(collection, where)[keyOf(card, version, lang)]?.n ?? 0;
+/** Exemplaires d'une carte à un endroit, dans un état, ou dans tous s'il n'est pas donné. */
+export function copiesOf(collection, where, card, version, lang, condition) {
+  const owned = ownedAt(collection, where);
+  const key = keyOf(card, version, lang, condition);
+  if (condition !== undefined) return owned[key]?.n ?? 0;
+  return Object.keys(owned).reduce((sum, k) => (sameCard(k) === key ? sum + owned[k].n : sum), 0);
+}
 
 /** Les classeurs créés à la main, du plus ancien au plus récent : { id, name, color, … }. */
 export const listBoxes = (collection) =>
@@ -286,9 +304,9 @@ export const ownedVersions = (collection, where, id) =>
 export const ownedWhere = (collection, card) =>
   card.dex.find((num) => ownedVersions(collection, num, card.id).length > 0);
 
-/** Cartes différentes d'un Pokémon, où qu'elles soient rangées. */
+/** Cartes différentes d'un Pokémon (sans compter les états), où qu'elles soient rangées. */
 export const distinctCount = (collection, num) =>
-  new Set([...Object.keys(collection.cards[num] ?? {}), ...(boxedKeys(collection).get(num) ?? [])]).size;
+  new Set([...Object.keys(collection.cards[num] ?? {}), ...(boxedKeys(collection).get(num) ?? [])].map(sameCard)).size;
 
 const boxed = new WeakMap();
 /** Clés des cartes rangées dans les classeurs créés à la main, par Pokémon. */
@@ -315,7 +333,7 @@ export function totals(collection) {
   const cards = allCards(collection);
   return {
     copies: cards.reduce((sum, c) => sum + c.n, 0),
-    distinct: new Set(cards.map((c) => `${c.num} ${c.key}`)).size,
+    distinct: new Set(cards.map((c) => `${c.num} ${sameCard(c.key)}`)).size,
     pokemons: new Set(cards.map((c) => c.num)).size,
   };
 }

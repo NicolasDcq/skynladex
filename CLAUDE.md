@@ -36,6 +36,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Chercher une carte par le nom exact d'un Pokémon ne donne que lui (« abo » ne doit pas remonter Badabouin) ; un
   début de nom se cherche au début des mots (`cardMatcher`, `src/lib/cards.js`).
 - Langue de chaque carte montrée par un petit drapeau rond, y compris le français.
+- **État** de chaque carte (1er janvier 2027) : petite pastille à côté de la langue, menu dans la fiche, le scanner et l'ajout
+  par photo (toute la photo d'un coup ou carte par carte).
 - Onglet Séries : cartes possédées et manquantes, extension par extension, en **master set** (1er janvier 2027) : normale,
   reverse et autres versions sont des cartes différentes, comptées, affichées et ajoutées à part, y compris dans la
   recherche et la page d'un Pokémon.
@@ -69,6 +71,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Master set : versions trouvées dans les boosters (base, holo, reverse, motifs Ball et Énergie). Holo Cosmos, tampons, jumbos
   et 1res éditions n'y comptent que si on les possède. Une carte dans une autre langue compte comme possédée.
 - Séries EX : le logo de la série est sur toutes les reverses, elles sont donc de simples « Reverse », pas des tampons.
+- État : échelle Cardmarket (MT, NM, EX, GD, LP, PL, PO), facultatif : les cartes sans état restent « non précisé ». Deux états
+  = deux pochettes, mais une seule carte dans les séries et les totaux. La cote ne change pas avec l'état.
 - Scanner : reverse reconnue alors qu'on n'a que la normale → « Tu ne l'as pas en reverse ».
 - 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
 - Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
@@ -98,7 +102,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   (`src/energies.css`). Le type vient de `src/data/energies.js` (`npm run energies`, à relancer si une nouvelle série a ce motif).
 - Pokécardex, sa référence : pas d'API publique trouvée et le site interdit les robots d'IA. **Ne pas l'explorer.**
 - Reconnaissance des cartes dans le navigateur (OpenCV) : gratuite, et aucune photo n'est envoyée.
-- Clé d'une carte : `carte~version@langue`. Les parties version et langue manquent si c'est celle de base. Changer un
+- Clé d'une carte : `carte~version@langue#état`. Les parties version et langue manquent si c'est celle de base, l'état s'il
+  n'est pas précisé. Changer un
   identifiant de version existant ferait perdre le lien avec des cartes déjà rangées.
 - Drapeaux en SVG : Windows n'affiche pas ceux des émojis.
 - `public/images/` doit rester dans Git : ces images manqueraient au site, et leur source ferme le 1er mars 2027.
@@ -116,6 +121,7 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 
 ## Limites connues
 
+- Changer la langue ou l'état de la même carte différemment sur deux appareils avant leur synchronisation la dédouble.
 - Détection des reverses réglée sur deux vraies reverses seulement : à affiner avec d'autres photos.
 - Jamais testé par Claude : un vrai téléphone, la caméra en direct, la langue réglée d'un coup sur plusieurs cartes.
 - Les copies quotidiennes du site sont dans la même base que la collection : conseiller une sauvegarde par mois.

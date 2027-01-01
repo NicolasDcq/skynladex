@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useVersions } from "../hooks/useVersions.js";
 import { getPokemon } from "../lib/pokedex.js";
 import { isBox, listBoxes, moveCopies, ownedVersions, useCollection, whereName } from "../lib/collection.js";
+import { conditionName } from "../lib/conditions.js";
 import { foreignName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 
@@ -16,7 +17,7 @@ export default function MoveCard({ where, card, onMoved }) {
   if (!versions.length || (!boxes.length && !isBox(where))) return null;
 
   const choices = versions.flatMap((v) => {
-    const name = [versionBadge(v.version) || known[0].label, foreignName(v).toLowerCase()].filter(Boolean).join(" ");
+    const name = [versionBadge(v.version) || known[0].label, foreignName(v).toLowerCase(), conditionName(v.state)].filter(Boolean).join(" ");
     if (v.n === 1) return [{ id: `${v.key}|all`, key: v.key, n: 1, label: name }];
     return [
       { id: `${v.key}|all`, key: v.key, n: v.n, label: `${name}, les ${v.n}` },

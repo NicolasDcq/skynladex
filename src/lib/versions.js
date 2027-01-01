@@ -75,14 +75,15 @@ function describe(id) {
   return { id, label, badge: badge.charAt(0).toUpperCase() + badge.slice(1) };
 }
 
-/** « carte~version@langue » ; lang vide si c'est celle de la fiche (languages.js). */
-export const versionKey = (cardId, version = "", lang = "") =>
-  cardId + (version && `~${version}`) + (lang && `@${lang}`);
+/** « carte~version@langue#état » ; lang vide si c'est celle de la fiche (languages.js), état vide si non précisé. */
+export const versionKey = (cardId, version = "", lang = "", state = "") =>
+  cardId + (version && `~${version}`) + (lang && `@${lang}`) + (state && `#${state}`);
 
 export function splitKey(key) {
-  const [rest, lang = ""] = key.split("@");
+  const [full, state = ""] = key.split("#");
+  const [rest, lang = ""] = full.split("@");
   const [id, version = ""] = rest.split("~");
-  return { id, version, lang };
+  return { id, version, lang, state };
 }
 
 /** Étiquette sur la pochette. Rien pour la version de base. */

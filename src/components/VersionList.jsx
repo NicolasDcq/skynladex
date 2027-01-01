@@ -1,23 +1,24 @@
 import { useState } from "react";
 import { useVersions } from "../hooks/useVersions.js";
-import { changeLang, copiesOf, ownedVersions, setCopies, useCollection } from "../lib/collection.js";
+import { copiesOf, ownedVersions, relabel, setCopies, useCollection } from "../lib/collection.js";
 import { euros } from "../lib/format.js";
-import { hasPrice, LANGUAGES, nativeLang } from "../lib/languages.js";
+import { hasPrice, nativeLang } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 import CardImage from "./CardImage.jsx";
+import { ConditionChip, ConditionSelect } from "./Condition.jsx";
 import Copies from "./Copies.jsx";
 import LanguageChip from "./LanguageChip.jsx";
+import LanguageSelect from "./LanguageSelect.jsx";
 
-/** Ajouter la même carte dans une langue que je n'ai pas encore. */
-function OtherLanguage({ where, card, versions, onDone }) {
+/** Ajouter un exemplaire de la même carte dans une autre langue ou un autre état. */
+function OtherCopy({ where, card, versions, onDone }) {
   const collection = useCollection();
   const [version, setVersion] = useState(versions[0].id);
-  const free = LANGUAGES.filter((l) => !copiesOf(collection, where, card, version, l.id));
-  const [lang, setLang] = useState("");
-  const chosen = free.find((l) => l.id === lang) ?? free[0];
+  const [lang, setLang] = useState(card.lang ?? nativeLang(card));
+  const [state, setState] = useState("");
   return (
     <div className="move">
-      <b>Dans une autre langue</b>
+      <b>Un autre exemplaire</b>
       {versions.length > 1 && (
         <select aria-label="Version" value={version} onChange={(e) => setVersion(e.target.value)}>
           {versions.map((v) => (
@@ -27,18 +28,13 @@ function OtherLanguage({ where, card, versions, onDone }) {
           ))}
         </select>
       )}
-      <select aria-label="Langue" value={chosen.id} onChange={(e) => setLang(e.target.value)}>
-        {free.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.label}
-          </option>
-        ))}
-      </select>
+      <LanguageSelect label="Langue" value={lang} onChange={setLang} />
+      <ConditionSelect label="État" value={state} onChange={setState} />
       <button
         className="plain"
         type="button"
         onClick={() => {
-          setCopies(where, card, 1, version, chosen.id);
+          setCopies(where, card, copiesOf(collection, where, card, version, lang, state) + 1, version, lang, state);
           onDone();
         }}
       >
@@ -48,25 +44,30 @@ function OtherLanguage({ where, card, versions, onDone }) {
   );
 }
 
-/** Un compteur par version de la carte (normale, reverse, holo…) et par langue possédée. */
+/** Un compteur par version de la carte (normale, reverse, holo…), par langue et par état possédés. */
 export default function VersionList({ where, card }) {
   const collection = useCollection();
   const { known, others, prices } = useVersions(card);
   const [all, setAll] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [picked, setPicked] = useState({}); // langue choisie avant d'ajouter, par version
+  const [picked, setPicked] = useState({}); // { lang, state } choisis avant d'ajouter, par version
   const owned = ownedVersions(collection, where, card.id);
   const shown = [...known, ...others.filter((v) => all || owned.some((c) => c.version === v.id))];
   // Une version rangée que la fiche ne connaît pas (ou plus) reste visible et modifiable.
   for (const { version } of owned) if (!shown.some((v) => v.id === version)) shown.push({ id: version, label: versionBadge(version) });
   const rows = shown.flatMap((v) => {
     const mine = owned.filter((c) => c.version === v.id);
-    return mine.length ? mine.map((c) => ({ v, key: c.key, lang: c.lang })) : [{ v, lang: picked[v.id] ?? card.lang ?? nativeLang(card) }];
+    if (mine.length) return mine.map((c) => ({ v, key: c.key, lang: c.lang, state: c.state }));
+    // Une carte retirée par erreur retrouve son état si on la remet.
+    const was = v.id === (card.version ?? "") ? card.state : "";
+    return [{ v, lang: card.lang ?? nativeLang(card), state: was ?? "", ...picked[v.id] }];
   });
+  const change = (v, key, what) =>
+    key ? relabel(where, key, what) : setPicked({ ...picked, [v.id]: { ...picked[v.id], ...what } });
   return (
     <div className="versions">
       <ul>
-        {rows.map(({ v, key, lang }, i) => (
+        {rows.map(({ v, key, lang, state }, i) => (
           <li key={`${v.id}-${i}`}>
             <span className="version-img" aria-hidden="true">
               <CardImage card={{ ...card, lang }} version={v.id} />
@@ -75,14 +76,11 @@ export default function VersionList({ where, card }) {
               {v.label}
               <span className="version-line">
                 {prices && <small>{prices[v.id] && hasPrice(lang) ? euros(prices[v.id]) : "Pas de cote"}</small>}
-                <LanguageChip
-                  label={`Langue, ${v.label}`}
-                  value={lang}
-                  onChange={(next) => (key ? changeLang(where, key, next) : setPicked({ ...picked, [v.id]: next }))}
-                />
+                <ConditionChip label={`État, ${v.label}`} value={state} onChange={(next) => change(v, key, { state: next })} />
+                <LanguageChip label={`Langue, ${v.label}`} value={lang} onChange={(next) => change(v, key, { lang: next })} />
               </span>
             </span>
-            <Copies where={where} card={card} version={v.id} lang={lang} label={v.label} />
+            <Copies where={where} card={card} version={v.id} lang={lang} state={state} label={v.label} />
           </li>
         ))}
       </ul>
@@ -94,12 +92,12 @@ export default function VersionList({ where, card }) {
         )}
         {owned.length > 0 && !adding && (
           <button className="link" type="button" onClick={() => setAdding(true)}>
-            Aussi dans une autre langue
+            Autre état ou autre langue
           </button>
         )}
       </div>
       {owned.length > 0 && adding && (
-        <OtherLanguage where={where} card={card} versions={shown} onDone={() => setAdding(false)} />
+        <OtherCopy where={where} card={card} versions={shown} onDone={() => setAdding(false)} />
       )}
     </div>
   );

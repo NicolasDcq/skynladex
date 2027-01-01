@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { closeGaps, moveCard, slotLabel } from "../lib/collection.js";
+import { conditionName } from "../lib/conditions.js";
 import { foreignName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 import CardBadges from "./CardBadges.jsx";
@@ -53,7 +54,7 @@ export default function BinderPages({ where, cards, pockets, place, onOpen, star
         className={classes.join(" ")}
         role={active ? "button" : undefined}
         tabIndex={active ? 0 : undefined}
-        aria-label={active ? `${card ? `${[card.name, versionBadge(card.version), foreignName(card), card.set].filter(Boolean).join(", ")}` : "Vide"}, ${position}` : undefined}
+        aria-label={active ? `${card ? `${[card.name, versionBadge(card.version), foreignName(card), conditionName(card.state), card.set].filter(Boolean).join(", ")}` : "Vide"}, ${position}` : undefined}
         aria-pressed={sorting && card ? picked === card.key : undefined}
         onClick={() => activate(card, slot)}
         onKeyDown={(e) => {
