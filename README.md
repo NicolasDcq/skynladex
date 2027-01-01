@@ -173,6 +173,8 @@ Les plages doivent se suivre et couvrir tous les numéros.
 
 ## Sources en ligne
 
+- Versions de chaque carte pour les master sets : `public/reconnaissance/versions.json`, par `npm run versions`, à relancer
+  après `npm run series` et `npm run reflets` (`src/lib/master.js` fait les comptes).
 - Reflets : [malie.io](https://malie.io), copiés dans `public/reflets/` par `npm run reflets` (`scripts/build-foils.mjs`,
   puis `src/lib/foils.js` choisit celui d'une carte). À relancer quand une série sort, après `npm run index`.
 - Cartes : [TCGdex](https://tcgdex.dev), sans compte ni clé. Les cartes de Pokémon Pocket sont exclues.

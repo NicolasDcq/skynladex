@@ -1,3 +1,5 @@
+import { foilLayer } from "./foils.js";
+
 /*
  * Versions d'une même carte. Chacune est rangée à part, sous la clé « carte~version » ; la version
  * de base garde la clé de la carte seule : c'est « Normale », ou « Holo » si la carte n'existe pas
@@ -104,14 +106,21 @@ export const rarityName = (rarity = "") =>
 /** Extensions d'avant 2002 : les reverses n'existaient pas encore. */
 const BEFORE_REVERSE = /^(base|gym|neo|si|bog|wp|jumbo)/;
 
-const isPlain = (v) => !v.foil && !v.stamp?.length && (v.size ?? "Standard") === "Standard";
+const isStandard = (v) => /^standard$/i.test(v.size ?? "Standard"); // écrit avec ou sans majuscule
+const isPlain = (v) => !v.foil && !v.stamp?.length && isStandard(v);
+
+/** Séries EX : le logo de la série est imprimé sur toutes les reverses, ce n'est pas un tampon à part. */
+function plainReverse(variants) {
+  if (variants.some((v) => /^reverse$/i.test(v.type) && isPlain(v))) return variants;
+  return variants.map((v) => (/^reverse$/i.test(v.type) && [v.stamp ?? []].flat().every((t) => /^(set-logo|logo-de-la-serie)$/.test(slug(t))) ? { ...v, stamp: undefined } : v));
+}
 
 function idOf(v) {
   const type = String(v.type).toLowerCase();
   const stamps = [v.stamp ?? []].flat();
   if (stamps.some((t) => /^(1re|1st|first)/i.test(t))) return "e";
   if (isPlain(v)) return type === "reverse" ? "r" : type;
-  const jumbo = v.size && v.size !== "Standard";
+  const jumbo = !isStandard(v);
   const pattern = !stamps.length && !jumbo && type === "reverse" && VERSIONS.find((known) => known.foil?.test(v.foil));
   if (pattern) return pattern.id;
   return [type, v.foil && `f-${slug(v.foil)}`, ...stamps.map(slug), jumbo && "jumbo"].filter(Boolean).join("_");
@@ -140,6 +149,7 @@ function variantsOf(details) {
   if (onlyHolo && variants.length === 1 && isPlain(variants[0]) && /^normal$/i.test(variants[0].type)) variants = [{ ...variants[0], type: "holo" }];
   // Seule la reverse est souvent oubliée, même dans une fiche détaillée.
   if (sold.includes("reverse-holofoil") && !variants.some((v) => /^reverse$/i.test(v.type))) variants = [...variants, { type: "reverse" }];
+  if (/^ex\d/.test(details?.id)) variants = plainReverse(variants);
   return { variants, sure: sold.length > 0 };
 }
 
@@ -174,6 +184,8 @@ export function versionsOf(details) {
     if (id.includes("_") && id !== base && id !== holo) list.push({ ...describe(id), variants: found.get(id), special: special(id) });
 
   const has = (id) => list.some((v) => v.id === id);
+  // Reverse que la fiche ignore, mais dont on a le vrai reflet.
+  if (details && !has("r") && foilLayer(details, "r")) list.splice(1, 0, { ...VERSIONS[1], variants: [], special: false });
   const patterned = list.some((v) => v.foil);
   const guess = base === "normal" && !patterned && !has("r") && !sure && !BEFORE_REVERSE.test(details.id);
   return { list, guessed: new Set(guess ? ["r"] : []), patterned };

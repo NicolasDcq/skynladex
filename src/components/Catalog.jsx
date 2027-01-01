@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { cardMatcher, cardNumber, fetchCards } from "../lib/cards.js";
-import { boxedCards, ownedCards, ownedVersions, useCollection, whereName } from "../lib/collection.js";
+import { boxedCards, ownedCards, useCollection, whereName } from "../lib/collection.js";
 import { plural } from "../lib/format.js";
 import { langBadge, nativeLang } from "../lib/languages.js";
+import { countOwned, entriesOf } from "../lib/master.js";
+import { loadVersions } from "../lib/series.js";
 import { versionBadge } from "../lib/versions.js";
 import CardImage from "./CardImage.jsx";
 import Copies from "./Copies.jsx";
@@ -13,10 +15,10 @@ const FILTERS = [
   { id: "owned", label: "Possédées" },
 ];
 
-/** Toutes les cartes existantes d'un Pokémon, pour cocher celles qu'on possède. */
+/** Toutes les cartes existantes d'un Pokémon, chaque version à part, pour cocher celles qu'on possède. */
 export default function Catalog({ num, onOpen }) {
   const collection = useCollection();
-  const [cards, setCards] = useState(null);
+  const [all, setAll] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -25,8 +27,9 @@ export default function Catalog({ num, onOpen }) {
   useEffect(() => {
     let active = true;
     setFailed(false);
-    fetchCards(num).then(
-      (list) => active && setCards(list),
+    // Sans la liste des versions, les cartes s'affichent quand même.
+    Promise.all([fetchCards(num), loadVersions().catch(() => () => [""])]).then(
+      ([list, versionsOf]) => active && setAll(list.map((c) => ({ ...c, versions: versionsOf(c.id) }))),
       () => active && setFailed(true),
     );
     return () => {
@@ -45,17 +48,19 @@ export default function Catalog({ num, onOpen }) {
       </div>
     );
   }
-  if (!cards) return <p className="empty">Chargement des cartes…</p>;
-  if (!cards.length) return <p className="empty">Aucune carte française connue pour ce Pokémon.</p>;
+  if (!all) return <p className="empty">Chargement des cartes…</p>;
+  if (!all.length) return <p className="empty">Aucune carte française connue pour ce Pokémon.</p>;
 
   const elsewhere = boxedCards(collection, num);
-  const ownedIds = new Set([...ownedCards(collection, num), ...elsewhere].map((c) => c.id));
-  const isOwned = (c) => ownedIds.has(c.id);
-  const extras = (c) => (isOwned(c) ? ownedVersions(collection, num, c.id).filter((v) => v.version || v.lang !== nativeLang(c)) : []);
+  const here = ownedCards(collection, num);
+  const owned = countOwned([...here, ...elsewhere]);
+  const cards = all.flatMap((c) => entriesOf(c, owned));
+  const isOwned = (c) => c.n > 0;
+  const same = (c) => (v) => v.id === c.id && v.version === c.version;
   const details = (c) =>
     [
-      ...extras(c).map((v) => `${[versionBadge(v.version), langBadge(v)].filter(Boolean).join(" ")} ×${v.n}`),
-      ...elsewhere.filter((v) => v.id === c.id).map((v) => `${v.n} dans ${whereName(collection, v.where)}`),
+      ...here.filter(same(c)).filter((v) => v.lang !== nativeLang(c)).map((v) => `${langBadge(v) || "FR"} ×${v.n}`),
+      ...elsewhere.filter(same(c)).map((v) => `${v.n} dans ${whereName(collection, v.where)}`),
     ].join(", ");
   const matches = cardMatcher(query);
   const shown = cards.filter(
@@ -95,15 +100,16 @@ export default function Catalog({ num, onOpen }) {
       </p>
       <ul className="catalog">
         {shown.map((c) => (
-          <li key={c.id} className={isOwned(c) ? "owned" : undefined}>
+          <li key={`${c.id}~${c.version}`} className={isOwned(c) ? "owned" : undefined}>
             <button className="catalog-card" type="button" onClick={() => onOpen(c)}>
               <CardImage card={c} />
+              {c.version && <span className="badge">{versionBadge(c.version)}</span>}
             </button>
             <span className="catalog-set">{c.set}</span>
             <span className="catalog-no">{cardNumber(c)}</span>
-            <Copies where={num} card={c} />
+            <Copies where={num} card={c} version={c.version} label={versionBadge(c.version)} />
             <button className="link" type="button" aria-label={`Versions de ${c.name}, ${c.set}`} onClick={() => onOpen(c)}>
-              {details(c) || "Reverse, holo…"}
+              {details(c) || "Autres versions"}
             </button>
           </li>
         ))}

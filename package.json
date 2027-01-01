@@ -11,7 +11,8 @@
     "index": "node scripts/build-index.mjs",
     "series": "node scripts/build-series.mjs",
     "energies": "node scripts/build-energies.mjs",
-    "reflets": "node scripts/build-foils.mjs"
+    "reflets": "node scripts/build-foils.mjs",
+    "versions": "node scripts/build-versions.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.1",

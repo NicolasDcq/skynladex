@@ -12,12 +12,34 @@ async function read(name) {
   return r.json();
 }
 
+let versionsRequest;
+/** Fonction donnant les versions d'une carte d'après son id : ["", "r"]. */
+export function loadVersions() {
+  versionsRequest ??= read("versions.json").then(
+    (table) => {
+      const known = new Map();
+      for (const [set, versions] of Object.entries(table))
+        for (const [version, numbers] of Object.entries(versions))
+          for (const no of numbers.split(" ")) {
+            const id = `${set}-${no}`;
+            known.set(id, [...(known.get(id) ?? [""]), version]);
+          }
+      return (id) => known.get(id) ?? [""];
+    },
+    (e) => {
+      versionsRequest = undefined;
+      throw e;
+    },
+  );
+  return versionsRequest;
+}
+
 const ENGLISH = " (en anglais)";
 
 async function start() {
-  const [catalog, series] = await Promise.all([read("cartes.json"), read("series.json")]);
+  const [catalog, series, versionsOf] = await Promise.all([read("cartes.json"), read("series.json"), loadVersions()]);
   const bySet = new Map(); // « sv03.5 », ou « sm10-en » pour les cartes connues seulement en anglais
-  const add = (key, card) => bySet.set(key, [...(bySet.get(key) ?? []), card]);
+  const add = (key, card) => bySet.set(key, [...(bySet.get(key) ?? []), { ...card, versions: versionsOf(card.id) }]);
   const setOf = new Map(series.groups.flatMap((g) => g.sets.map((s) => [s[0], s])));
 
   cardsOfCatalog(catalog).forEach((card, i) => {

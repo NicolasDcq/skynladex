@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import CardDialog from "../components/CardDialog.jsx";
 import CardImage from "../components/CardImage.jsx";
 import Copies from "../components/Copies.jsx";
@@ -9,7 +9,9 @@ import { PHONE, useMedia } from "../hooks/useMedia.js";
 import { useOwned, useSeries } from "../hooks/useSeries.js";
 import { ownedWhere, useCollection } from "../lib/collection.js";
 import { plural } from "../lib/format.js";
+import { entriesOf, progressOf } from "../lib/master.js";
 import { normalize } from "../lib/pokedex.js";
+import { versionBadge } from "../lib/versions.js";
 
 const FILTERS = [
   { id: "all", label: "Toutes" },
@@ -57,13 +59,13 @@ export default function SeriesPage() {
   const { query, started } = search;
   const phone = useMedia(PHONE);
 
-  const countOf = (set) => set.cards.filter((c) => owned.has(c.id)).length;
+  const progress = useMemo(() => new Map([...(series?.sets.values() ?? [])].map((set) => [set.id, progressOf(set, owned)])), [series, owned]);
   const key = normalize(query);
   const groups = (series?.groups ?? [])
     .map((g) => ({
       ...g,
       sets: g.sets
-        .map((set) => ({ set, have: countOf(set) }))
+        .map((set) => ({ set, ...progress.get(set.id) }))
         .filter(({ set, have }) => (!started || (started === "yes") === have > 0) && (!key || normalize(`${set.name} ${g.name}`).includes(key))),
     }))
     .filter((g) => g.sets.length);
@@ -71,7 +73,7 @@ export default function SeriesPage() {
   return (
     <>
       <h1 className="page-title">Séries</h1>
-      <p className="summary">Les cartes Pokémon de chaque extension : celles que tu as, celles qui te manquent.</p>
+      <p className="summary">Le master set de chaque extension : la normale, la reverse et les autres versions comptent chacune pour une carte.</p>
       {!series ? (
         <Waiting failed={failed} retry={retry} />
       ) : (
@@ -102,16 +104,16 @@ export default function SeriesPage() {
             <section key={g.name} className="block">
               <h2>{g.name}</h2>
               <ul className={phone ? "set-list" : "sets"}>
-                {g.sets.map(({ set, have }) => phone ? <SetRow key={set.id} set={set} have={have} owned={owned} /> : (
+                {g.sets.map(({ set, have, total }) => phone ? <SetRow key={set.id} set={set} have={have} total={total} owned={owned} /> : (
                   <li key={set.id}>
                     <a className={have ? "set" : "set none"} href={`#serie-${set.id}`}>
                       <Logo set={set} />
                       <b>{set.name}</b>
                       <span>
-                        {have === set.cards.length ? "Complète, " : ""}
-                        {have} sur {set.cards.length}
+                        {have === total ? "Complète, " : ""}
+                        {have} sur {total}
                       </span>
-                      <Progress part={have / set.cards.length} />
+                      <Progress part={have / total} />
                     </a>
                   </li>
                 ))}
@@ -132,7 +134,7 @@ export default function SeriesPage() {
 
 const monthYear = new Intl.DateTimeFormat("fr", { month: "long", year: "numeric", timeZone: "UTC" });
 
-/** Les cartes d'une extension, dans l'ordre des numéros. */
+/** Les cartes d'une extension dans l'ordre des numéros, chaque version à part. */
 export function SetPage({ id }) {
   const { series, failed, retry } = useSeries();
   const collection = useCollection();
@@ -150,12 +152,12 @@ export function SetPage({ id }) {
   const set = series.sets.get(id);
   if (!set) return <>{back}<p className="empty"><b>Cette extension n'existe pas.</b></p></>;
 
-  const { cards } = set;
-  const have = cards.filter((c) => owned.has(c.id)).length;
+  const cards = set.cards.flatMap((c) => entriesOf(c, owned));
+  const have = cards.filter((c) => c.n).length;
   const counts = { all: cards.length, missing: cards.length - have, owned: have };
   const matches = cardMatcher(query, { sets: false });
   const shown = cards.filter(
-    (c) => (filter === "all" || owned.has(c.id) === (filter === "owned")) && matches(c),
+    (c) => (filter === "all" || c.n > 0 === (filter === "owned")) && matches(c),
   );
   const whereOf = (card) => ownedWhere(collection, card) ?? card.dex[0];
 
@@ -172,7 +174,7 @@ export function SetPage({ id }) {
         </div>
       </header>
       <p className="set-count" role="status">
-        <b>{have}</b> sur {plural(cards.length, "carte")} Pokémon
+        <b>{have}</b> sur {plural(cards.length, "carte")}
         {have < cards.length ? `, il t'en manque ${cards.length - have}` : ", tu les as toutes"}
       </p>
       <Progress part={have / cards.length} />
@@ -196,21 +198,23 @@ export function SetPage({ id }) {
       </div>
       <ul className="catalog set-cards">
         {shown.map((c) => {
-          const n = owned.get(c.id) ?? 0;
+          const { n, version } = c;
+          const badge = versionBadge(version);
           return (
-            <li key={c.id} className={n ? undefined : "missing"}>
+            <li key={`${c.id}~${version}`} className={n ? undefined : "missing"}>
               <button
                 className="catalog-card"
                 type="button"
-                aria-label={`${c.name}, ${cardNumber(c)}, ${n ? plural(n, "exemplaire") : "manquante"}`}
+                aria-label={`${[c.name, badge, cardNumber(c)].filter(Boolean).join(", ")}, ${n ? plural(n, "exemplaire") : "manquante"}`}
                 onClick={() => setOpened(c)}
               >
                 <CardImage card={c} />
+                {badge && <span className="badge">{badge}</span>}
                 {n > 1 && <span className="times">×{n}</span>}
               </button>
               <span className="catalog-set">{c.name}</span>
               <span className="catalog-no">{cardNumber(c)}</span>
-              <Copies where={whereOf(c)} card={c} />
+              <Copies where={whereOf(c)} card={c} version={version} label={badge} />
             </li>
           );
         })}

@@ -11,7 +11,9 @@ import { useOwned, useSeries } from "../hooks/useSeries.js";
 import { cardImage, cardNumber, searchCards } from "../lib/cards.js";
 import { allCards, listBoxes, ownedWhere, totals, useCollection } from "../lib/collection.js";
 import { plural, shortEuros } from "../lib/format.js";
+import { entriesOf, progressOf } from "../lib/master.js";
 import { binders, normalize, pokemons, searchPokemons } from "../lib/pokedex.js";
+import { versionBadge } from "../lib/versions.js";
 
 const STEP = 30;
 const MAX_POKEMONS = 3;
@@ -64,9 +66,9 @@ function StartedSets() {
   const started = useMemo(
     () =>
       [...(series?.sets.values() ?? [])]
-        .map((set) => ({ set, have: set.cards.filter((c) => owned.has(c.id)).length }))
+        .map((set) => ({ set, ...progressOf(set, owned) }))
         .filter(({ have }) => have)
-        .sort((a, b) => b.have - a.have || b.have / b.set.cards.length - a.have / a.set.cards.length)
+        .sort((a, b) => b.have - a.have || b.have / b.total - a.have / a.total)
         .slice(0, MAX_SETS),
     [series, owned],
   );
@@ -80,8 +82,8 @@ function StartedSets() {
         </a>
       </header>
       <ul className="set-list">
-        {started.map(({ set, have }) => (
-          <SetRow key={set.id} set={set} have={have} owned={owned} />
+        {started.map(({ set, have, total }) => (
+          <SetRow key={set.id} set={set} have={have} total={total} owned={owned} />
         ))}
       </ul>
     </section>
@@ -103,7 +105,8 @@ function Results({ query }) {
     return (starts.length ? starts : all).slice(0, MAX_POKEMONS);
   }, [query]);
   const every = useMemo(() => [...(series?.sets.values() ?? [])].flatMap((s) => s.cards), [series]);
-  const cards = useMemo(() => searchCards(every, query), [every, query]);
+  const found = useMemo(() => searchCards(every, query), [every, query]);
+  const cards = useMemo(() => found.flatMap((c) => entriesOf(c, owned)), [found, owned]); // normale et reverse à part
   const whereOf = (card) => ownedWhere(collection, card) ?? card.dex[0];
 
   return (
@@ -124,21 +127,23 @@ function Results({ query }) {
             <h2>{plural(cards.length, "carte")}</h2>
             <ul className="catalog">
               {cards.slice(0, limit).map((c) => {
-                const n = owned.get(c.id) ?? 0;
+                const { n, version } = c;
+                const badge = versionBadge(version);
                 return (
-                  <li key={`${c.set}-${c.id}`}>
+                  <li key={`${c.set}-${c.id}~${version}`}>
                     <button
                       className="catalog-card"
                       type="button"
-                      aria-label={[c.name, c.set, cardNumber(c), n > 0 && plural(n, "exemplaire")].filter(Boolean).join(", ")}
+                      aria-label={[c.name, badge, c.set, cardNumber(c), n > 0 && plural(n, "exemplaire")].filter(Boolean).join(", ")}
                       onClick={() => setOpened(c)}
                     >
                       <CardImage card={c} />
+                      {badge && <span className="badge">{badge}</span>}
                       {n > 1 && <span className="times">×{n}</span>}
                     </button>
                     <span className="catalog-set">{c.set}</span>
                     <span className="catalog-no">{cardNumber(c)}</span>
-                    <Copies where={whereOf(c)} card={c} />
+                    <Copies where={whereOf(c)} card={c} version={version} label={badge} />
                   </li>
                 );
               })}

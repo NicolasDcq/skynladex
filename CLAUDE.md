@@ -36,7 +36,9 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Chercher une carte par le nom exact d'un Pokémon ne donne que lui (« abo » ne doit pas remonter Badabouin) ; un
   début de nom se cherche au début des mots (`cardMatcher`, `src/lib/cards.js`).
 - Langue de chaque carte montrée par un petit drapeau rond, y compris le français.
-- Onglet Séries : cartes possédées et manquantes, extension par extension.
+- Onglet Séries : cartes possédées et manquantes, extension par extension, en **master set** (1er janvier 2027) : normale,
+  reverse et autres versions sont des cartes différentes, comptées, affichées et ajoutées à part, y compris dans la
+  recherche et la page d'un Pokémon.
 
 **Apparence**
 - Moderne et professionnelle, **pas de skin Pokédex**, agréable sur téléphone et sur PC.
@@ -64,6 +66,10 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 
 - Accueil du téléphone : l'éventail montre les trois cartes les plus chères, la valeur y est sans centimes, et les quatre
   séries affichées sont celles où il a le plus de cartes. L'image d'une série est la dernière carte qu'il en possède.
+- Master set : versions trouvées dans les boosters (base, holo, reverse, motifs Ball et Énergie). Holo Cosmos, tampons, jumbos
+  et 1res éditions n'y comptent que si on les possède. Une carte dans une autre langue compte comme possédée.
+- Séries EX : le logo de la série est sur toutes les reverses, elles sont donc de simples « Reverse », pas des tampons.
+- Scanner : reverse reconnue alors qu'on n'a que la normale → « Tu ne l'as pas en reverse ».
 - 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
 - Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
 - Un classeur créé à la main peut rejoindre une région ou une nouvelle catégorie ; sinon « Mes classeurs », toujours en

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { allCards, useCollection } from "../lib/collection.js";
+import { countOwned } from "../lib/master.js";
 import { loadSeries } from "../lib/series.js";
 
 /** { series, failed, retry } : series est null pendant le chargement. */
@@ -21,12 +22,8 @@ export function useSeries() {
   return { series, failed, retry: () => setAttempt(attempt + 1) };
 }
 
-/** Exemplaires possédés par carte, toutes versions et tous classeurs confondus. */
+/** Exemplaires possédés par carte et par version (lib/master.js), tous classeurs confondus. */
 export function useOwned() {
   const collection = useCollection();
-  return useMemo(() => {
-    const owned = new Map();
-    for (const c of allCards(collection)) owned.set(c.id, (owned.get(c.id) ?? 0) + c.n);
-    return owned;
-  }, [collection]);
+  return useMemo(() => countOwned(allCards(collection)), [collection]);
 }

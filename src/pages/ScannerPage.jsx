@@ -114,6 +114,9 @@ function Verdict({ matches, card, foil, onEdit, onNext }) {
   const [box, setBox] = useDestination();
   const owned = locationsOf(collection, card);
   const where = owned.length > 0;
+  // Chaque version est une carte à part : avoir la normale n'est pas avoir la reverse.
+  const only = where && !owned.some((c) => c.version === (foil === "r" ? "r" : ""));
+  const lacking = only && foil === "r";
   const pokemon = getPokemon(ownedWhere(collection, card) ?? card.dex[0]);
   const place = placeOf(collection, pokemon);
   const { known, certain, prices } = useVersions(card);
@@ -127,13 +130,19 @@ function Verdict({ matches, card, foil, onEdit, onNext }) {
       locationsOf(collection, m.card).length > 0,
   );
   return (
-    <div className={where ? "verdict yes" : "verdict no"}>
+    <div className={where && !lacking ? "verdict yes" : "verdict no"}>
       <div className="verdict-img">
         <CardImage card={card} />
       </div>
       <div className="verdict-text">
         <p className="answer" role="status">
-          {where ? "Tu l'as déjà" : "Tu ne l'as pas"}
+          {!where
+            ? "Tu ne l'as pas"
+            : lacking
+              ? "Tu ne l'as pas en reverse"
+              : only && foil !== "motif"
+                ? `Tu l'as, mais en ${label(owned[0].version).toLowerCase()}`
+                : "Tu l'as déjà"}
         </p>
         <h2>{card.name}</h2>
         <p>
