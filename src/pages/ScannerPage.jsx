@@ -32,7 +32,7 @@ function ScanPrice({ prices, versions, foil }) {
     <div className="scan-price">
       {main && (
         <p>
-          <b>{euros(prices[main.id])}</b> {main.label}
+          <b>{euros(prices[main.id])}</b> {main.label}, en NM
         </p>
       )}
       {others.map((v) => (

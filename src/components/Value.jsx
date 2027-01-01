@@ -15,8 +15,9 @@ export default function Value({ value: { total, missing, pending, failed, date }
       </p>
       {failed && !pending && <p>Certaines cotes n'ont pas pu être lues. Vérifie ta connexion, puis rouvre cette page.</p>}
       <p className="value-note">
-        Tendance Cardmarket{date && ` relevée le ${date.toLocaleDateString("fr", { day: "numeric", month: "long" })}`}. C'est
-        un repère : l'état et la langue de tes cartes ne sont pas pris en compte.
+        Tendance Cardmarket{date && ` relevée le ${date.toLocaleDateString("fr", { day: "numeric", month: "long" })}`}. Elle
+        mélange toutes les langues et tous les états : elle est comptée ici pour une carte française Near Mint, puis
+        réduite selon l'état de chaque carte (Excellent 80 %, Good 60 %, Light Played 45 %, Played 30 %, Poor 15 %).
       </p>
     </section>
   );

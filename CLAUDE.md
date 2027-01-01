@@ -39,6 +39,7 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Le motif d'une reverse se choisit à la main après le scan ; la reverse simple est devinée, à confirmer.
 - Chercher une carte par le nom exact d'un Pokémon ne donne que lui (« abo » ne doit pas remonter Badabouin) ; un
   début de nom se cherche au début des mots (`cardMatcher`, `src/lib/cards.js`).
+- **Cote selon l'état** (1er janvier 2027) : référence « française, Near Mint », puis réduction selon l'état de chaque carte.
 - Langue de chaque carte montrée par un petit drapeau rond, y compris le français.
 - **État** de chaque carte (1er janvier 2027) : petite pastille à côté de la langue, menu dans la fiche, le scanner et l'ajout
   par photo (toute la photo d'un coup ou carte par carte).
@@ -76,7 +77,10 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   et 1res éditions n'y comptent que si on les possède. Une carte dans une autre langue compte comme possédée.
 - Séries EX : le logo de la série est sur toutes les reverses, elles sont donc de simples « Reverse », pas des tampons.
 - État : échelle Cardmarket (MT, NM, EX, GD, LP, PL, PO), **Near Mint par défaut** (demandé), y compris
-  pour les cartes déjà rangées ; NM n'est donc jamais noté dans la clé. Deux états = deux pochettes, mais une seule carte dans les séries et les totaux. La cote ne change pas avec l'état.
+  pour les cartes déjà rangées ; NM n'est donc jamais noté dans la clé. Deux états = deux pochettes, mais une seule carte dans les séries et les totaux.
+- Réductions par rapport à NM : EX 80 %, GD 60 %, LP 45 %, PL 30 %, PO 15 %, MT comme NM (`src/lib/conditions.js`). Ce sont des
+  estimations tirées de guides : la cote Cardmarket publique mélange langues et états, aucun prix français NM exact n'est
+  gratuit. Pour les vieilles cartes, la cote de départ est donc plutôt basse pour une vraie NM.
 - Rafale : la même carte revue après 1,2 s hors du cadre compte pour un exemplaire de plus. Les cartes douteuses ou déjà
   possédées ne sont pas cochées. La liste est gardée sur l'appareil (`scan-rafale`) jusqu'à l'ajout.
 - Scanner : reverse reconnue alors qu'on n'a que la normale → « Tu ne l'as pas en reverse ».

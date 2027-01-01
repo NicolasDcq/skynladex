@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useVersions } from "../hooks/useVersions.js";
 import { copiesOf, ownedVersions, relabel, setCopies, useCollection } from "../lib/collection.js";
-import { DEFAULT_CONDITION } from "../lib/conditions.js";
+import { DEFAULT_CONDITION, priceIn } from "../lib/conditions.js";
 import { euros } from "../lib/format.js";
 import { hasPrice, nativeLang } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
@@ -76,7 +76,7 @@ export default function VersionList({ where, card }) {
             <span className="version-name">
               {v.label}
               <span className="version-line">
-                {prices && <small>{prices[v.id] && hasPrice(lang) ? euros(prices[v.id]) : "Pas de cote"}</small>}
+                {prices && <small>{prices[v.id] && hasPrice(lang) ? euros(priceIn(prices[v.id], state)) : "Pas de cote"}</small>}
                 <ConditionChip label={`État, ${v.label}`} value={state} onChange={(next) => change(v, key, { state: next })} />
                 <LanguageChip label={`Langue, ${v.label}`} value={lang} onChange={(next) => change(v, key, { lang: next })} />
               </span>
