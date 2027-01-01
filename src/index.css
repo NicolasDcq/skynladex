@@ -502,6 +502,36 @@ svg {
 .camera p { position: absolute; left: 0; right: 0; bottom: 16px; color: #fff; text-align: center; font-weight: 600; text-shadow: 0 1px 6px #000; }
 .aim { position: absolute; top: 50%; left: 50%; height: 76%; aspect-ratio: 63 / 88; transform: translate(-50%, -52%); border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35); }
 
+.scan-modes { width: fit-content; margin-top: 16px; }
+.scan-modes button { min-width: 112px; }
+/* Téléphone : titre et choix sur une ligne, et toute la rafale visible sans défiler */
+@media (max-width: 600px) {
+  .scan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .scan-head .page-title { font-size: 30px; }
+  .scan-head .summary { order: 3; flex-basis: 100%; margin: 0; }
+  .scan-head.burst .summary { display: none; }
+  .scan-modes { margin: 0; }
+  .scan-modes button { min-width: 0; padding: 0 12px; }
+  @media (max-width: 350px) { .scan-head .page-title { font-size: 25px; } .scan-modes button { padding: 0 8px; font-size: 14px; } }
+  .scan-head.burst + .burst { margin-top: 14px; }
+}
+/* Rafale : la dernière carte lue, posée sur l'image de la caméra */
+.burst-last { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 16px; background: rgb(23 24 28 / 0.94); color: #fff; animation: burst-in 0.25s ease-out; }
+.burst-last > .burst-img { flex: none; width: 44px; }
+.burst-last > div { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; color: #c9ccd3; }
+.burst-last b { display: block; overflow: hidden; color: #fff; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.burst-last span { display: block; }
+.burst-last .new { color: #7fe08c; font-weight: 600; }
+.burst-last .doubt { color: #ffc27a; font-weight: 600; }
+.burst-last button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 12px; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 14px; font-weight: 600; }
+.burst-count { position: absolute; top: 12px; right: 12px; padding: 5px 12px; border-radius: 99px; background: #17181c; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+div.burst:not(.scan-head) { max-width: 560px; margin-top: 20px; }
+.burst .camera { aspect-ratio: auto; max-height: none; height: clamp(320px, calc(100dvh - 380px), 620px); margin-top: 0; }
+.burst-go { width: 100%; min-height: 52px; margin-top: 14px; }
+@media (max-width: 600px) { .burst .camera { height: max(300px, calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 222px)); } }
+@keyframes burst-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .burst-last { animation: none; } }
+.found-tools .copies { margin: 0; }
 .verdict { display: grid; align-items: start; grid-template-columns: minmax(90px, 30%) 1fr; gap: 16px; max-width: 760px; margin-top: 20px; padding: 20px; border-radius: 24px; background: var(--surface); }
 .verdict-img { width: 100%; }
 .verdict-text { display: grid; align-content: start; gap: 6px; }

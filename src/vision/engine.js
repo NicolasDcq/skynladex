@@ -52,6 +52,23 @@ async function reverseKind(card) {
   return patterned ? "motif" : "";
 }
 
+const FLAT = 14; // écart type de la luminosité, sur 255 ; une carte dépasse 30
+
+/** Une table ou un mur : presque uni, il ressemblerait quand même un peu à une carte sombre. */
+function isFlat(canvas, quad) {
+  const [xs, ys] = [quad.map((p) => p.x), quad.map((p) => p.y)];
+  const [x, y] = [Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys))];
+  const small = document.createElement("canvas");
+  small.width = 24;
+  small.height = 33;
+  const context = small.getContext("2d", { willReadFrequently: true });
+  context.drawImage(canvas, x, y, Math.max(...xs) - x, Math.max(...ys) - y, 0, 0, 24, 33);
+  const { data } = context.getImageData(0, 0, 24, 33);
+  const light = Array.from({ length: 24 * 33 }, (_, i) => (data[i * 4] * 299 + data[i * 4 + 1] * 587 + data[i * 4 + 2] * 114) / 1000);
+  const mean = light.reduce((a, b) => a + b) / light.length;
+  return Math.sqrt(light.reduce((a, b) => a + (b - mean) ** 2, 0) / light.length) < FLAT;
+}
+
 async function start() {
   const [{ cv }, catalog, bytes] = await Promise.all([
     loadOpenCv(),
@@ -94,7 +111,7 @@ async function start() {
         const center = { x: canvas.width / 2, y: canvas.height / 2 };
         const found = await recognizePhoto(cv, src, index, { extra: [cardAt(center, guideWidth)] });
         const far = (f) => Math.hypot(f.quad[0].x + f.quad[2].x - 2 * center.x, f.quad[0].y + f.quad[2].y - 2 * center.y);
-        return found.sort((a, b) => far(a) - far(b))[0] ?? null;
+        return found.filter((f) => !isFlat(canvas, f.quad)).sort((a, b) => far(a) - far(b))[0] ?? null;
       }),
   };
 }

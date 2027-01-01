@@ -129,12 +129,12 @@ const keyOf = (card, version, lang, condition) =>
 /** La même carte quel que soit son état. */
 const sameCard = (key) => key.split("#")[0];
 
-/** Ajoute un exemplaire de chaque [{ card, version, lang, state }], à la suite, dans l'ordre donné. */
+/** Ajoute n exemplaires (1 par défaut) de chaque [{ card, version, lang, state, n }], à la suite, dans l'ordre donné. */
 export function addCards(list, box = "") {
   let next = state;
-  list.forEach(({ card, version, lang, state: condition }, i) => {
+  list.forEach(({ card, version, lang, state: condition, n = 1 }, i) => {
     const num = ownedWhere(state, card) ?? card.dex[0];
-    next = put(next, box || num, keyOf(card, version, lang, condition), { ...infoOf(card), t: Date.now() + i, num }, 1);
+    next = put(next, box || num, keyOf(card, version, lang, condition), { ...infoOf(card), t: Date.now() + i, num }, n);
   });
   return save(next);
 }

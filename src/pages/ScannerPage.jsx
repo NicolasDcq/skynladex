@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import Burst from "../components/Burst.jsx";
+import Camera from "../components/Camera.jsx";
 import CardImage from "../components/CardImage.jsx";
 import CardPicker from "../components/CardPicker.jsx";
 import DestinationSelect from "../components/DestinationSelect.jsx";
@@ -17,74 +19,6 @@ import { langName } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
 import { fileToCanvas } from "../vision/engine.js";
 import { CLOSE, isSure } from "../vision/recognize.js";
-
-const FRAME = 900; // plus grand côté analysé
-const GUIDE = 0.62; // largeur du cadre de visée, en part de la largeur de l'image
-
-/** Caméra : analyse en continu, et rend une carte vue deux fois de suite. */
-function Camera({ engine, onFound, onUnavailable }) {
-  const videoRef = useRef(null);
-  const callbacks = useRef({});
-  callbacks.current = { onFound, onUnavailable };
-
-  useEffect(() => {
-    let active = true;
-    let stream;
-    let timer;
-    let last = null;
-    const canvas = document.createElement("canvas");
-
-    const look = async () => {
-      const video = videoRef.current;
-      if (!active || !video) return;
-      if (video.videoWidth && !document.hidden) {
-        const scale = Math.min(1, FRAME / Math.max(video.videoWidth, video.videoHeight));
-        canvas.width = Math.round(video.videoWidth * scale);
-        canvas.height = Math.round(video.videoHeight * scale);
-        canvas
-          .getContext("2d", { willReadFrequently: true })
-          .drawImage(video, 0, 0, canvas.width, canvas.height);
-        const guide = Math.min(canvas.width * GUIDE, (canvas.height * 0.86 * 63) / 88);
-        const found = await engine.frame(canvas, guide);
-        if (!active) return;
-        const id = found?.matches[0].card.id ?? null;
-        if (id && id === last) {
-          callbacks.current.onFound(found, canvas);
-          return;
-        }
-        last = id;
-      }
-      timer = setTimeout(look, 120);
-    };
-
-    (async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 } },
-        });
-        if (!active) return stream.getTracks().forEach((t) => t.stop());
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        look();
-      } catch {
-        if (active) callbacks.current.onUnavailable();
-      }
-    })();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [engine]);
-
-  return (
-    <div className="camera">
-      <video ref={videoRef} muted playsInline />
-      <div className="aim" aria-hidden="true" />
-      <p>Place la carte dans le cadre</p>
-    </div>
-  );
-}
 
 /** Prix de la version reconnue, puis des autres versions existantes. */
 function ScanPrice({ prices, versions, foil }) {
@@ -208,8 +142,15 @@ function Verdict({ matches, card, foil, onEdit, onNext }) {
   );
 }
 
+const MODES = [
+  { id: "one", label: "Une carte" },
+  { id: "burst", label: "Rafale" },
+];
+let lastMode = "one"; // gardé d'une page à l'autre, jusqu'à la fermeture de l'application
+
 export default function ScannerPage() {
   const { engine, failed, retry } = useEngine();
+  const [mode, setMode] = useState(lastMode);
   const fileRef = useRef(null);
   const [result, setResult] = useState(null); // { matches, card }
   const [editing, setEditing] = useState(false);
@@ -243,13 +184,36 @@ export default function ScannerPage() {
 
   return (
     <>
-      <h1 className="page-title">Scanner</h1>
-      <p className="summary">
-        Montre une carte Pokémon pour savoir si tu la possèdes déjà. Les cartes Dresseur et Énergie ne
-        sont pas reconnues.
-      </p>
+      <div className={`scan-head ${mode}`}>
+        <h1 className="page-title">Scanner</h1>
+        <p className="summary">
+          {mode === "burst"
+            ? "Passe tes cartes une par une devant la caméra : elles s'empilent, puis tu vérifies et tu ajoutes tout d'un coup."
+            : "Montre une carte Pokémon pour savoir si tu la possèdes déjà. Les cartes Dresseur et Énergie ne sont pas reconnues."}
+        </p>
+        <div className="order scan-modes" role="group" aria-label="Façon de scanner">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={m.id === mode}
+              onClick={() => {
+                lastMode = m.id;
+                setMode(m.id);
+              setNoCamera(false);
+                setResult(null);
+                setMessage("");
+              }}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
       {!engine ? (
         <EngineStatus failed={failed} retry={retry} />
+      ) : mode === "burst" ? (
+        <Burst engine={engine} />
       ) : result ? (
         <Verdict
           matches={result.matches}

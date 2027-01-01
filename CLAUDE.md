@@ -30,6 +30,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 
 **Cartes**
 - Ajout par photo (appareil photo du téléphone compris) et scanner qui dit s'il l'a déjà, avec le prix.
+- **Rafale** (1er janvier 2027) : au scanner, les cartes passées devant la caméra s'empilent sans rien toucher, puis se
+  vérifient et s'ajoutent d'un coup.
 - Versions : proposer **seulement les tirages qui existent réellement**, nommés précisément (Holo Cosmos, Reverse
   Copain Ball, tampon GameStop…), jamais un fourre-tout. Tampons et jumbos derrière « Tirages spéciaux ».
 - Le motif d'une reverse se choisit à la main après le scan ; la reverse simple est devinée, à confirmer.
@@ -73,6 +75,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Séries EX : le logo de la série est sur toutes les reverses, elles sont donc de simples « Reverse », pas des tampons.
 - État : échelle Cardmarket (MT, NM, EX, GD, LP, PL, PO), **Near Mint par défaut** (demandé), y compris
   pour les cartes déjà rangées ; NM n'est donc jamais noté dans la clé. Deux états = deux pochettes, mais une seule carte dans les séries et les totaux. La cote ne change pas avec l'état.
+- Rafale : la même carte revue après 1,2 s hors du cadre compte pour un exemplaire de plus. Les cartes douteuses ou déjà
+  possédées ne sont pas cochées. La liste est gardée sur l'appareil (`scan-rafale`) jusqu'à l'ajout.
 - Scanner : reverse reconnue alors qu'on n'a que la normale → « Tu ne l'as pas en reverse ».
 - 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
 - Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
