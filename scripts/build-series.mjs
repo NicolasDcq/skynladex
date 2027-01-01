@@ -5,6 +5,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { normalize, pokemons } from "../src/lib/pokedex.js";
+import { addLogos } from "./extra-logos.mjs";
 
 const API = "https://api.tcgdex.net/v2";
 const OUT = new URL("../public/reconnaissance/", import.meta.url);
@@ -66,6 +67,9 @@ for (const d of lost) {
   if (!group) groups.push((group = { name: d.serie.name, sets: [] }));
   group.sets.push(toRow(d));
 }
+
+const assetOf = (url) => url?.replace("https://assets.tcgdex.net/", "");
+await addLogos(groups.flatMap((g) => g.sets), new Map((await get("en/sets")).map((s) => [s.id, assetOf(s.logo)])));
 
 const names = pokemons.map((p) => ({ num: p.num, key: normalize(p.name) }));
 const digital = new Set(details.filter((d) => d.serie.id === "tcgp").map((d) => d.id));

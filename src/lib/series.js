@@ -58,7 +58,7 @@ async function start() {
         const cards = bySet.get(id + suffix);
         if (!cards) return [];
         cards.sort((a, b) => compareNumbers(a.no, b.no));
-        return [{ id: id + suffix, name, official, date, english: suffix !== "", logo: logo && `https://assets.tcgdex.net/${logo}.webp`, cards }];
+        return [{ id: id + suffix, name, official, date, english: suffix !== "", logo: logo && (logo.startsWith("logos/") ? `${logo}.webp` : `https://assets.tcgdex.net/${logo}.webp`), cards }];
       })
       .sort((a, b) => b.date.localeCompare(a.date)),
   });

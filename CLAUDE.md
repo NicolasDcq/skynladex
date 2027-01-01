@@ -61,7 +61,7 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   bloc « Ma collection » en forme de classeur noir avec trois cartes en éventail, classeurs à faire glisser, séries
   commencées. Menu à cinq boutons : Accueil, Classeurs, bouton bleu central, Séries, Pokédex. Le bouton central ouvre
   « Ajouter une carte » (scanner, photo, chercher par nom) ; « Collection » s'ouvre par le bloc noir.
-  Les séries y sont en liste, avec jauge et pourcentage. Styles dans `src/phone.css`. **Le PC garde son menu et ses tuiles.**
+  Les séries y sont en liste, avec leur **logo** (demandé, plutôt qu'une carte), jauge et pourcentage. Styles dans `src/phone.css`. **Le PC garde son menu et ses tuiles.**
 - Pas de gros menus : la langue se choisit dans une petite pastille.
 - Pas de titre du genre « Dans quel classeur ? » sur l'accueil (« ça fait pas application pro »).
 - Téléphone : barre fixe en haut, logo à gauche, interrupteur clair / sombre à droite. Sur PC, il est au bout du menu.
@@ -71,7 +71,7 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 ## Choisi par Claude, jamais confirmé (modifiable sans regret)
 
 - Accueil du téléphone : l'éventail montre les trois cartes les plus chères, la valeur y est sans centimes, et les quatre
-  séries affichées sont celles où il a le plus de cartes. L'image d'une série est la dernière carte qu'il en possède.
+  séries affichées sont celles où il a le plus de cartes.
 - Master set : versions trouvées dans les boosters (base, holo, reverse, motifs Ball et Énergie). Holo Cosmos, tampons, jumbos
   et 1res éditions n'y comptent que si on les possède. Une carte dans une autre langue compte comme possédée.
 - Séries EX : le logo de la série est sur toutes les reverses, elles sont donc de simples « Reverse », pas des tampons.
@@ -115,7 +115,9 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   c'est Near Mint. Changer un
   identifiant de version existant ferait perdre le lien avec des cartes déjà rangées.
 - Drapeaux en SVG : Windows n'affiche pas ceux des émojis.
-- `public/images/` doit rester dans Git : ces images manqueraient au site, et leur source ferme le 1er mars 2027.
+- Logos des séries : TCGdex, sinon copies dans `public/logos/` (`scripts/extra-logos.mjs`, lancé par `npm run series`). Les promos
+  partagent l'étoile « Promo », les McDonald's les arches, les kits du dresseur le logo de leur série.
+- `public/images/` et `public/logos/` doivent rester dans Git : ces images manqueraient au site, et leur source ferme le 1er mars 2027.
 
 ## Règles de travail
 

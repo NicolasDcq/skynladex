@@ -4,6 +4,7 @@ import CardImage from "../components/CardImage.jsx";
 import Copies from "../components/Copies.jsx";
 import { cardMatcher, cardNumber } from "../lib/cards.js";
 import SearchField from "../components/SearchField.jsx";
+import SetLogo from "../components/SetLogo.jsx";
 import SetRow from "../components/SetRow.jsx";
 import { PHONE, useMedia } from "../hooks/useMedia.js";
 import { useOwned, useSeries } from "../hooks/useSeries.js";
@@ -35,16 +36,6 @@ function Waiting({ failed, retry }) {
         Réessayer
       </button>
     </div>
-  );
-}
-
-function Logo({ set }) {
-  const [failed, setFailed] = useState(false);
-  if (!set.logo || failed) return <span className="set-logo none">{set.name}</span>;
-  return (
-    <span className="set-logo">
-      <img src={set.logo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
-    </span>
   );
 }
 
@@ -104,10 +95,10 @@ export default function SeriesPage() {
             <section key={g.name} className="block">
               <h2>{g.name}</h2>
               <ul className={phone ? "set-list" : "sets"}>
-                {g.sets.map(({ set, have, total }) => phone ? <SetRow key={set.id} set={set} have={have} total={total} owned={owned} /> : (
+                {g.sets.map(({ set, have, total }) => phone ? <SetRow key={set.id} set={set} have={have} total={total} /> : (
                   <li key={set.id}>
                     <a className={have ? "set" : "set none"} href={`#serie-${set.id}`}>
-                      <Logo set={set} />
+                      <SetLogo set={set} />
                       <b>{set.name}</b>
                       <span>
                         {have === total ? "Complète, " : ""}
@@ -165,7 +156,7 @@ export function SetPage({ id }) {
     <>
       {back}
       <header className="set-head">
-        <Logo set={set} />
+        <SetLogo set={set} />
         <div>
           <h1 className="page-title">{set.name}</h1>
           <p className="summary">

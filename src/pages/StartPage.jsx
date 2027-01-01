@@ -83,7 +83,7 @@ function StartedSets() {
       </header>
       <ul className="set-list">
         {started.map(({ set, have, total }) => (
-          <SetRow key={set.id} set={set} have={have} total={total} owned={owned} />
+          <SetRow key={set.id} set={set} have={have} total={total} />
         ))}
       </ul>
     </section>
