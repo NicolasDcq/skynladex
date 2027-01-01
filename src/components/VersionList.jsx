@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useVersions } from "../hooks/useVersions.js";
 import { copiesOf, ownedVersions, relabel, setCopies, useCollection } from "../lib/collection.js";
+import { DEFAULT_CONDITION } from "../lib/conditions.js";
 import { euros } from "../lib/format.js";
 import { hasPrice, nativeLang } from "../lib/languages.js";
 import { versionBadge } from "../lib/versions.js";
@@ -15,7 +16,7 @@ function OtherCopy({ where, card, versions, onDone }) {
   const collection = useCollection();
   const [version, setVersion] = useState(versions[0].id);
   const [lang, setLang] = useState(card.lang ?? nativeLang(card));
-  const [state, setState] = useState("");
+  const [state, setState] = useState(DEFAULT_CONDITION);
   return (
     <div className="move">
       <b>Un autre exemplaire</b>
@@ -59,8 +60,8 @@ export default function VersionList({ where, card }) {
     const mine = owned.filter((c) => c.version === v.id);
     if (mine.length) return mine.map((c) => ({ v, key: c.key, lang: c.lang, state: c.state }));
     // Une carte retirée par erreur retrouve son état si on la remet.
-    const was = v.id === (card.version ?? "") ? card.state : "";
-    return [{ v, lang: card.lang ?? nativeLang(card), state: was ?? "", ...picked[v.id] }];
+    const was = v.id === (card.version ?? "") ? card.state : undefined;
+    return [{ v, lang: card.lang ?? nativeLang(card), state: was ?? DEFAULT_CONDITION, ...picked[v.id] }];
   });
   const change = (v, key, what) =>
     key ? relabel(where, key, what) : setPicked({ ...picked, [v.id]: { ...picked[v.id], ...what } });

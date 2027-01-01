@@ -75,7 +75,7 @@ function describe(id) {
   return { id, label, badge: badge.charAt(0).toUpperCase() + badge.slice(1) };
 }
 
-/** « carte~version@langue#état » ; lang vide si c'est celle de la fiche (languages.js), état vide si non précisé. */
+/** « carte~version@langue#état » ; lang vide si c'est celle de la fiche (languages.js), état vide pour Near Mint (conditions.js). */
 export const versionKey = (cardId, version = "", lang = "", state = "") =>
   cardId + (version && `~${version}`) + (lang && `@${lang}`) + (state && `#${state}`);
 

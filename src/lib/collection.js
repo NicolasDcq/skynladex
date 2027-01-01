@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { cleanCollection, EMPTY, isBox, MAX_SLOT, nextSlot, parseCollection } from "./collectionData.js";
+import { DEFAULT_CONDITION } from "./conditions.js";
 import { getPokemon, pokemonsOfBinder } from "./pokedex.js";
 import { nativeLang } from "./languages.js";
 import { splitKey, versionKey } from "./versions.js";
@@ -17,7 +18,7 @@ export { isBox, NAME_MAX, parseCollection, POCKET_CHOICES } from "./collectionDa
  * Un exemplaire est à un seul endroit : sur la page de son Pokémon, ou dans un classeur créé à la main.
  * Cet endroit s'appelle `where` dans le code : un numéro de Pokémon, ou l'identifiant du classeur.
  * Une version particulière (reverse, holo…), une autre langue ou un autre état a sa propre pochette :
- * « swsh3-136~r », « swsh3-136~r@en », « swsh3-136~r@en#NM » (versions.js, languages.js, conditions.js).
+ * « swsh3-136~r », « swsh3-136~r@en », « swsh3-136~r@en#EX » (versions.js, languages.js, conditions.js).
  * `sync`, à côté, retient le dernier état commun avec le serveur (voir sync.js). Tout est dans une
  * seule clé : la collection et ce repère ne peuvent pas se contredire.
  */
@@ -122,7 +123,8 @@ function put(collection, where, key, card, n) {
 }
 
 /** Clé d'une carte dans une version, une langue (celle de sa fiche si elle n'est pas donnée) et un état. */
-const keyOf = (card, version, lang, state) => versionKey(card.id, version, lang === nativeLang(card) ? "" : lang, state);
+const keyOf = (card, version, lang, condition) =>
+  versionKey(card.id, version, lang === nativeLang(card) ? "" : lang, condition === DEFAULT_CONDITION ? "" : condition);
 
 /** La même carte quel que soit son état. */
 const sameCard = (key) => key.split("#")[0];
@@ -152,7 +154,7 @@ export function relabel(where, key, change) {
 
 /**
  * Fixe le nombre d'exemplaires d'une version d'une carte ; 0 la retire. Sans état donné, n compte tous
- * les états : on en ajoute un à la première pochette, on en retire un d'abord là où l'état n'est pas précisé.
+ * les états : on en ajoute un à la première pochette, on en retire un à la dernière.
  */
 export function setCopies(where, card, n, version, lang, condition) {
   const owned = { ...ownedAt(state, where) };
@@ -160,7 +162,7 @@ export function setCopies(where, card, n, version, lang, condition) {
   if (condition === undefined) {
     const mine = Object.keys(owned).filter((k) => sameCard(k) === key).sort((a, b) => owned[a].slot - owned[b].slot);
     const more = n - mine.reduce((sum, k) => sum + owned[k].n, 0);
-    if (mine.length && !(more < 0 && owned[key])) key = more < 0 ? mine.at(-1) : mine[0];
+    if (mine.length) key = more < 0 ? mine.at(-1) : mine[0];
     n = (owned[key]?.n ?? 0) + more;
   }
   if (n > 0) {
@@ -259,7 +261,7 @@ export const exportCollection = () => JSON.stringify(state, null, 1);
 /** key : clé dans la collection ; id : carte TCGdex ; version : "" pour celle de base. */
 const toList = (owned = {}) => Object.entries(owned).map(([key, c]) => {
     const { id, version, lang, state } = splitKey(key);
-    return { key, id, version, lang: lang || nativeLang(c), state, ...c };
+    return { key, id, version, lang: lang || nativeLang(c), state: state || DEFAULT_CONDITION, ...c };
   });
 
 /** Cartes rangées à un endroit, dans l'ordre des pochettes. */

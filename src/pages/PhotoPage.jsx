@@ -12,6 +12,7 @@ import { useMedia } from "../hooks/useMedia.js";
 import { cardNumber } from "../lib/cards.js";
 import { addCards, locationsOf, useCollection, whereName } from "../lib/collection.js";
 import { nativeLang } from "../lib/languages.js";
+import { DEFAULT_CONDITION } from "../lib/conditions.js";
 import { plural } from "../lib/format.js";
 import { fileToCanvas } from "../vision/engine.js";
 import { isSure, MIN_SCORE } from "../vision/recognize.js";
@@ -46,7 +47,7 @@ export default function PhotoPage() {
     const version = foil === "motif" ? null : foil;
     const lang = allLang || nativeLang(card);
     const owned = version !== null && has(card, version, lang);
-    return { key: nextKey++, quad, matches, card, version, lang, state: allState, foil, sure, owned, checked: sure && !owned && version !== null };
+    return { key: nextKey++, quad, matches, card, version, lang, state: allState || DEFAULT_CONDITION, foil, sure, owned, checked: sure && !owned && version !== null };
   };
 
   const analyse = async (e) => {
@@ -255,7 +256,6 @@ export default function PhotoPage() {
                       />
                       <ConditionSelect
                         label={`État de ${item.card.name}`}
-                        placeholder="État"
                         value={item.state}
                         onChange={(state) => update(item.key, { state })}
                       />
@@ -287,7 +287,7 @@ export default function PhotoPage() {
             if (editing.key !== null) update(editing.key, choice); // son état reste
             else {
               const { quad, matches } = editing;
-              setItems((list) => [...list, { key: nextKey++, quad, matches, state: allState, ...choice }]);
+              setItems((list) => [...list, { key: nextKey++, quad, matches, state: allState || DEFAULT_CONDITION, ...choice }]);
             }
             setEditing(null);
           }}

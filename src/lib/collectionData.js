@@ -1,4 +1,5 @@
 import { byRelease } from "./cards.js";
+import { DEFAULT_CONDITION } from "./conditions.js";
 import { getBinder, getPokemon } from "./pokedex.js";
 
 /* Lecture et fusion des collections : partagé par l'application et le serveur. */
@@ -53,10 +54,23 @@ export function parseCollection(json) {
   }
 }
 
+/** Near Mint ne se note plus dans la clé : « carte#NM » rejoint « carte », dans la pochette de celle-ci si elle existe. */
+function dropDefaultCondition(owned) {
+  const mark = `#${DEFAULT_CONDITION}`;
+  const result = { ...owned };
+  for (const key of Object.keys(owned).filter((k) => k.endsWith(mark))) {
+    const plain = key.slice(0, -mark.length);
+    const [kept, more] = [count(result[plain]?.n) ? result[plain] : null, owned[key]];
+    delete result[key];
+    if (count(more?.n)) result[plain] = kept ? { ...kept, n: count(kept.n) + count(more.n) } : more;
+  }
+  return result;
+}
+
 /** Les cartes rangées à un endroit. Dans un classeur créé à la main, chacune garde son Pokémon (num). */
 function cleanOwned(owned, inBox) {
   if (!owned || typeof owned !== "object") return {};
-  const kept = Object.entries(owned).flatMap(([id, c]) => {
+  const kept = Object.entries(dropDefaultCondition(owned)).flatMap(([id, c]) => {
     if (!c || !count(c.n) || (inBox && !getPokemon(c.num))) return [];
     const img = text(c.img);
     return [[id, {

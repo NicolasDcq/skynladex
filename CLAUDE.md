@@ -71,8 +71,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Master set : versions trouvées dans les boosters (base, holo, reverse, motifs Ball et Énergie). Holo Cosmos, tampons, jumbos
   et 1res éditions n'y comptent que si on les possède. Une carte dans une autre langue compte comme possédée.
 - Séries EX : le logo de la série est sur toutes les reverses, elles sont donc de simples « Reverse », pas des tampons.
-- État : échelle Cardmarket (MT, NM, EX, GD, LP, PL, PO), facultatif : les cartes sans état restent « non précisé ». Deux états
-  = deux pochettes, mais une seule carte dans les séries et les totaux. La cote ne change pas avec l'état.
+- État : échelle Cardmarket (MT, NM, EX, GD, LP, PL, PO), **Near Mint par défaut** (demandé), y compris
+  pour les cartes déjà rangées ; NM n'est donc jamais noté dans la clé. Deux états = deux pochettes, mais une seule carte dans les séries et les totaux. La cote ne change pas avec l'état.
 - Scanner : reverse reconnue alors qu'on n'a que la normale → « Tu ne l'as pas en reverse ».
 - 9 pochettes par page par défaut ; chaque version et chaque langue occupe sa propre pochette.
 - Chaque Pokémon commence au recto d'une nouvelle page (déduit de ses photos de classeurs).
@@ -102,8 +102,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   (`src/energies.css`). Le type vient de `src/data/energies.js` (`npm run energies`, à relancer si une nouvelle série a ce motif).
 - Pokécardex, sa référence : pas d'API publique trouvée et le site interdit les robots d'IA. **Ne pas l'explorer.**
 - Reconnaissance des cartes dans le navigateur (OpenCV) : gratuite, et aucune photo n'est envoyée.
-- Clé d'une carte : `carte~version@langue#état`. Les parties version et langue manquent si c'est celle de base, l'état s'il
-  n'est pas précisé. Changer un
+- Clé d'une carte : `carte~version@langue#état`. Les parties version et langue manquent si c'est celle de base, l'état si
+  c'est Near Mint. Changer un
   identifiant de version existant ferait perdre le lien avec des cartes déjà rangées.
 - Drapeaux en SVG : Windows n'affiche pas ceux des émojis.
 - `public/images/` doit rester dans Git : ces images manqueraient au site, et leur source ferme le 1er mars 2027.

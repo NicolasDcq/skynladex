@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { cardMatcher, cardNumber, fetchCards } from "../lib/cards.js";
 import { boxedCards, ownedCards, useCollection, whereName } from "../lib/collection.js";
+import { DEFAULT_CONDITION } from "../lib/conditions.js";
 import { plural } from "../lib/format.js";
 import { langBadge, nativeLang } from "../lib/languages.js";
 import { countOwned, entriesOf } from "../lib/master.js";
@@ -59,7 +60,7 @@ export default function Catalog({ num, onOpen }) {
   const same = (c) => (v) => v.id === c.id && v.version === c.version;
   const details = (c) =>
     [
-      ...here.filter(same(c)).filter((v) => v.state || v.lang !== nativeLang(c)).map((v) => `${[v.lang !== nativeLang(c) && (langBadge(v) || "FR"), v.state].filter(Boolean).join(" ")} ×${v.n}`),
+      ...here.filter(same(c)).filter((v) => v.state !== DEFAULT_CONDITION || v.lang !== nativeLang(c)).map((v) => `${[v.lang !== nativeLang(c) && (langBadge(v) || "FR"), v.state].filter(Boolean).join(" ")} ×${v.n}`),
       ...elsewhere.filter(same(c)).map((v) => `${v.n} dans ${whereName(collection, v.where)}`),
     ].join(", ");
   const matches = cardMatcher(query);

@@ -1,7 +1,9 @@
 /*
  * État d'une carte, avec l'échelle de Cardmarket (la même que sur Vinted). Noté à la fin de la clé :
- * « swsh3-136~r@en#NM ». Rien quand il n'est pas précisé : les cartes d'avant restent telles quelles.
+ * « swsh3-136~r@en#EX ». Near Mint est l'état de départ : il n'est pas noté, une clé sans état est donc NM.
  */
+export const DEFAULT_CONDITION = "NM";
+
 export const CONDITIONS = [
   { id: "MT", label: "Mint", hint: "parfaite" },
   { id: "NM", label: "Near Mint", hint: "comme neuve" },
