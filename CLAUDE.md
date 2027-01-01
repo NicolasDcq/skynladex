@@ -34,6 +34,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
   vérifient et s'ajoutent d'un coup.
 - Versions : proposer **seulement les tirages qui existent réellement**, nommés précisément (Holo Cosmos, Reverse
   Copain Ball, tampon GameStop…), jamais un fourre-tout. Tampons et jumbos derrière « Tirages spéciaux ».
+- **Vraie rareté** (1er janvier 2027, « pour moi une EX c'est pas une holo ») : la version de base d'une ex, V, GX, illustration
+  rare… porte le nom de sa rareté (Double rare, Ultra rare, Promo…), jamais « Holo » (`rarityOf`, `src/lib/versions.js`).
 - Le motif d'une reverse se choisit à la main après le scan ; la reverse simple est devinée, à confirmer.
 - Chercher une carte par le nom exact d'un Pokémon ne donne que lui (« abo » ne doit pas remonter Badabouin) ; un
   début de nom se cherche au début des mots (`cardMatcher`, `src/lib/cards.js`).

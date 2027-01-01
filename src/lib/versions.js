@@ -100,9 +100,52 @@ export function versionFoil(version) {
   return { normal: "e", holo: "h" }[version.split("_")[0]] ?? "r";
 }
 
-/** « Holo Rare V » → « Rare Holo V » : les fiches françaises gardent l'ordre anglais. */
-export const rarityName = (rarity = "") =>
-  /^(sans rareté|none)$/i.test(rarity) ? "" : rarity.replace(/^Holo Rare/, "Rare Holo").replace("Radieux Rare", "Rare Radieux").replace("Peu Commune", "Peu commune");
+/** Noms français des raretés que TCGdex traduit mal, ou donne en anglais. */
+const RARITIES = {
+  "sans rareté": "",
+  none: "",
+  common: "Commune",
+  uncommon: "Peu commune",
+  "peu commune": "Peu commune",
+  "ultra rare": "Ultra rare",
+  "magnifique rare": "Rare secrète",
+  "secret rare": "Rare secrète",
+  magnifique: "Rare magnifique",
+  "radieux rare": "Rare radieuse",
+  "rare holo lv.x": "Rare Holo NIV.X",
+  "shiny rare": "Chromatique rare",
+  "shiny rare v": "Chromatique rare V",
+  "shiny rare vmax": "Chromatique rare VMAX",
+  "méga hyper rare": "Méga hyper rare",
+  "mega attack rare": "Méga-attaque rare",
+  "futuristic rare": "Futuriste rare",
+};
+const BASIC = /^(|Commune|Peu commune|Rare|Rare Holo)$/;
+
+/** « ex », « EX », « GX », « V »… dans un nom de carte. */
+const mechanicOf = (name = "") => /[-\u2011 ](ex|EX|GX|VMAX|VSTAR|V)(?=$|\s)/.exec(name)?.[1] ?? "";
+
+/** Vraie rareté d'une carte. Les fiches notent les anciennes ex et EX « Rare » tout court. */
+export function rarityOf(details) {
+  const given = details?.rarity ?? "";
+  const rarity = RARITIES[given.toLowerCase()] ?? given.replace(/^Holo Rare/, "Rare Holo");
+  if (/^(basep|np|dpp|bwp)-/.test(details?.id)) return "Promo"; // promos notées « Commune »
+  const mechanic = mechanicOf(details?.name);
+  // « V » seul peut être la lettre d'un Zarbi.
+  if (!mechanic || mechanic === "V" || !BASIC.test(rarity)) return rarity;
+  return rarity ? `Rare Holo ${mechanic}` : mechanic;
+}
+
+/**
+ * Nom de la version de base : une ex ou une illustration rare n'est pas une « Holo », c'est sa rareté qui
+ * la nomme. « Normale » et « Holo » restent pour les cartes ordinaires, où ils distinguent les tirages.
+ */
+function baseLabel(details, finish) {
+  const rarity = rarityOf(details);
+  if (rarity === "Promo" && !mechanicOf(details.name)) return finish === "Holo" ? "Promo Holo" : finish;
+  if (!BASIC.test(rarity)) return rarity;
+  return finish === "Holo" && /^Rare/.test(rarity) ? "Rare Holo" : finish;
+}
 
 /** Extensions d'avant 2002 : les reverses n'existaient pas encore. */
 const BEFORE_REVERSE = /^(base|gym|neo|si|bog|wp|jumbo)/;
@@ -176,7 +219,7 @@ export function versionsOf(details) {
   const holo = base === "normal" ? (found.has("holo") ? "holo" : ids.find((id) => id.startsWith("holo_") && !special(id))) : undefined;
 
   const nameOf = (id) => (id.includes("_") ? describe(id).label : TYPES[id]);
-  const list = [{ id: "", label: base ? nameOf(base).split(",")[0] : "Normale", variants: found.get(base) ?? [], special: false }];
+  const list = [{ id: "", label: baseLabel(details, base ? nameOf(base).split(",")[0] : "Normale"), variants: found.get(base) ?? [], special: false }];
   for (const known of VERSIONS) {
     if (known.id === "h" && holo) list.push({ ...known, label: nameOf(holo), variants: found.get(holo), special: false });
     else if (known.id && found.has(known.id)) list.push({ ...known, variants: found.get(known.id), special: false });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchDetails } from "../lib/cards.js";
 import { pricesOf } from "../lib/prices.js";
-import { rarityName, VERSIONS, versionsOf } from "../lib/versions.js";
+import { rarityOf, VERSIONS, versionsOf } from "../lib/versions.js";
 
 /** Versions d'une carte, chacune { id, label } : known à proposer d'abord, others ensuite (tampons,
  * jumbos), et certain, celles de known dont l'existence est confirmée ; patterned : a des reverses à
@@ -30,6 +30,6 @@ export function useVersions(card) {
     certain: details ? usual : [],
     patterned,
     prices: details ? pricesOf(details) : null, // null : pas encore lues
-    rarity: rarityName(details?.rarity),
+    rarity: rarityOf(details),
   };
 }

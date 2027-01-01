@@ -447,7 +447,7 @@ svg {
 .versions .card-img { width: 100%; }
 .versions .card-blank * { display: none; }
 .versions .copies, .versions .add { width: 100%; margin: 0 !important; }
-.found-tools { display: grid; flex: none; gap: 6px; width: 118px; }
+.found-tools { display: grid; flex: none; gap: 6px; width: 210px; }
 .version-hint { color: light-dark(#9a4b00, #ffc27a); font-size: 13px; line-height: 1.25; }
 .found-tools select { width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 16px; }
 
@@ -760,8 +760,12 @@ div.burst:not(.scan-head) { max-width: 560px; margin-top: 20px; }
 .card-dialog:focus { outline: none; }
 .card-dialog-end { display: flex; gap: 10px; margin-top: 10px; }
 .card-dialog-end > * { flex: 1 1 auto; }
-@media (max-width: 600px) { .found-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .review > div { min-width: 0; } }
+@media (max-width: 600px) {
+  .found-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Le nom de la version peut être long : « Illustration spéciale rare ». */
+  .found-tools > select:first-child, .found-tools > .version-hint, .found-tools:not(:has(.copies)) > button { grid-column: 1 / -1; }
+  .review > div { min-width: 0; }
+}
 .move select:first-of-type:not(:last-of-type) { flex-basis: 100%; }
 
 /* En-tête d'un classeur */
