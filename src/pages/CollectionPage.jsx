@@ -3,6 +3,7 @@ import CardDialog from "../components/CardDialog.jsx";
 import CardBadges from "../components/CardBadges.jsx";
 import CardImage from "../components/CardImage.jsx";
 import Devices from "../components/Devices.jsx";
+import TopCards from "../components/TopCards.jsx";
 import Value from "../components/Value.jsx";
 import { usePrices } from "../hooks/usePrices.js";
 import {
@@ -107,6 +108,8 @@ export default function CollectionPage() {
       </p>
 
       {copies > 0 && <Value value={value} copies={copies} />}
+
+      <TopCards cards={cards} value={value} onOpen={setOpened} />
 
       <section className="block">
         <h2>Dernières cartes ajoutées</h2>

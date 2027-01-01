@@ -40,6 +40,8 @@ Pokémon, de n'importe où, sur téléphone comme sur PC.
 - Chercher une carte par le nom exact d'un Pokémon ne donne que lui (« abo » ne doit pas remonter Badabouin) ; un
   début de nom se cherche au début des mots (`cardMatcher`, `src/lib/cards.js`).
 - **Cote selon l'état** (1er janvier 2027) : référence « française, Near Mint », puis réduction selon l'état de chaque carte.
+- **Top 5 / 10 / 25** de ses cartes les plus chères (1er janvier 2027), dans « Ma collection » sous la valeur totale. Classement au
+  prix d'un exemplaire, dans son état ; chaque version et chaque état compte à part. Le choix 5/10/25 est retenu sur l'appareil.
 - Langue de chaque carte montrée par un petit drapeau rond, y compris le français.
 - **État** de chaque carte (1er janvier 2027) : petite pastille à côté de la langue, menu dans la fiche, le scanner et l'ajout
   par photo (toute la photo d'un coup ou carte par carte).
